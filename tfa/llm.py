@@ -14,13 +14,15 @@ class Reply:
     seconds: float
     prompt_tokens: int
     output_tokens: int
+    tool_calls: list | None = None
 
 
 class Ollama:
     def __init__(self, model: str = "qwen3:8b", url: str = "http://localhost:11434", timeout: int = 900):
         self.model, self.url, self.timeout = model, url.rstrip("/"), timeout
 
-    def chat(self, messages: list[dict], json_schema: dict | None = None, think: bool = False) -> Reply:
+    def chat(self, messages: list[dict], json_schema: dict | None = None, think: bool = False,
+             tools: list[dict] | None = None) -> Reply:
         body = {
             "model": self.model,
             "messages": messages,
@@ -30,6 +32,8 @@ class Ollama:
         }
         if json_schema is not None:
             body["format"] = json_schema  # Ollama constrains the output to this schema
+        if tools:
+            body["tools"] = tools
         req = urllib.request.Request(
             f"{self.url}/api/chat", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
         )
@@ -45,4 +49,5 @@ class Ollama:
             seconds=round(time.time() - t0, 2),
             prompt_tokens=data.get("prompt_eval_count", 0),
             output_tokens=data.get("eval_count", 0),
+            tool_calls=data.get("message", {}).get("tool_calls") or None,
         )

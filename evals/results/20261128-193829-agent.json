@@ -1,0 +1,160 @@
+{
+  "summary": {
+    "predictor": "agent",
+    "model": "qwen3:8b",
+    "cases": 4,
+    "scenarios": 4,
+    "accuracy": 0.0,
+    "scenario_weighted_accuracy": 0.0,
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 1,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "test_bug": {
+        "support": 1,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "flaky": {
+        "support": 1,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "environment": {
+        "support": 1,
+        "precision": 0.0,
+        "recall": 0.0
+      }
+    },
+    "seconds_total": 1913.1,
+    "seconds_per_case": 478.3,
+    "prompt_tokens_per_case": 6623,
+    "tool_calls_per_case": 3.8,
+    "tool_use": {
+      "get_rerun_result": 10,
+      "list_changed_files": 2,
+      "get_diff": 2,
+      "get_test_source": 1
+    }
+  },
+  "rows": [
+    {
+      "case_id": "case-0005",
+      "scenario": "pb-cart-remove",
+      "expected": "product_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test assertion is incorrect as it checks for the absence of an item that is actually present in the list.",
+        "evidence": [
+          "AssertionError: assert 'Canvas Tote Bag' not in ['Canvas Tote Bag', 'Desk Lamp']",
+          "The test expects the item to be removed but it is still present in the list.",
+          "The test logic may be incorrectly asserting the presence or absence of an item."
+        ]
+      },
+      "usage": {
+        "seconds": 529.3,
+        "prompt_tokens": 7840,
+        "output_tokens": 400,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_rerun_result",
+          "get_rerun_result",
+          "get_rerun_result",
+          "get_rerun_result",
+          "get_rerun_result"
+        ]
+      }
+    },
+    {
+      "case_id": "case-0013",
+      "scenario": "tb-sort-direction",
+      "expected": "test_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The product sorting functionality is not working as expected, returning items in the wrong order.",
+        "evidence": [
+          "Expected sorted=['Canvas Tote Bag', 'Desk Lamp', 'Mechanical Keyboard', 'Notebook Set', 'Trail Water Bottle', 'Wireless Mouse'],",
+          "got=['Wireless Mouse', 'Trail Water Bottle', 'Notebook Set', 'Mechanical Keyboard', 'Desk Lamp', 'Canvas Tote Bag']",
+          "The test is correctly asserting the expected sorted order."
+        ]
+      },
+      "usage": {
+        "seconds": 479.93999999999994,
+        "prompt_tokens": 6730,
+        "output_tokens": 372,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_rerun_result",
+          "get_rerun_result",
+          "get_rerun_result",
+          "get_test_source"
+        ]
+      }
+    },
+    {
+      "case_id": "case-0017",
+      "scenario": "fl-cart-api-500",
+      "expected": "flaky",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test expected a product name to be present in the cart, but the test is checking for the wrong element or the assertion is incorrect.",
+        "evidence": [
+          "AssertionError: assert 'Canvas Tote Bag' in []",
+          "The test is likely checking for the presence of a product name in an empty list or incorrect element.",
+          "The test may have a wrong locator or incorrect expected value."
+        ]
+      },
+      "usage": {
+        "seconds": 445.76,
+        "prompt_tokens": 5796,
+        "output_tokens": 258,
+        "steps": 4,
+        "tool_calls": 3,
+        "tools_used": [
+          "get_rerun_result",
+          "list_changed_files",
+          "get_diff"
+        ]
+      }
+    },
+    {
+      "case_id": "case-0021",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.95,
+        "root_cause": "Intermittent timeout errors during test execution due to potential race conditions or timing issues.",
+        "evidence": [
+          "Page.click: Timeout 30000ms exceeded.",
+          "Page.inner_text: Timeout 30000ms exceeded.",
+          "Failed again on rerun with no related change."
+        ]
+      },
+      "usage": {
+        "seconds": 458.02,
+        "prompt_tokens": 6125,
+        "output_tokens": 262,
+        "steps": 4,
+        "tool_calls": 3,
+        "tools_used": [
+          "get_rerun_result",
+          "list_changed_files",
+          "get_diff"
+        ]
+      }
+    }
+  ]
+}

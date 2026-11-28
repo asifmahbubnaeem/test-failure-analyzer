@@ -1,0 +1,321 @@
+INFO:     Started server process [2450]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:40578 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40586 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40586 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40586 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:40586 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:40586 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40602 - "GET /static/shop.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:40586 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40612 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40622 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40622 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40622 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40612 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40622 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40632 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40632 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40632 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:40632 - "POST / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40640 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40640 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40640 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:40640 - "POST / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40640 - "GET /static/shop.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:40652 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40652 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40652 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:40652 - "POST / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40656 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40656 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40656 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:40656 - "POST / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40656 - "GET /static/shop.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:40672 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40672 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40672 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:40672 - "POST / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40676 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40676 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40676 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:40676 - "POST / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40692 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40692 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40692 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:40692 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:40692 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40692 - "GET /static/shop.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:40700 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40716 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40692 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40700 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40700 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40716 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40700 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40700 - "GET /logout HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:40700 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40700 - "GET /static/shop.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:40700 - "GET /inventory.html HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:40700 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40728 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40728 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40728 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:40728 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:40728 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40728 - "GET /static/shop.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:40730 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40758 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40744 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40744 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40744 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40744 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40744 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40744 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:40770 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40770 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40770 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:40770 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:40770 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40770 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40784 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40770 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40770 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40770 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40770 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40770 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40770 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:40770 - "POST /api/cart/desk-lamp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40770 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40798 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40798 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40798 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:40798 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:40798 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40798 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40804 - "GET /static/shop.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:40810 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40816 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40816 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40816 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40816 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40816 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40816 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:40816 - "POST /api/cart/desk-lamp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40816 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40810 - "GET /static/shop.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:40816 - "GET /static/shop.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:59946 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59946 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59946 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59946 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:59946 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59946 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59950 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59962 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59946 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59968 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59970 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59972 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59972 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59972 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59972 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59972 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51206 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51206 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51206 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51206 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:51206 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51220 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51206 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51232 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51206 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51220 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51232 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51246 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51268 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51268 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51268 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51268 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:51268 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51284 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51268 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51276 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51268 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51268 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51268 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51268 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51294 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51294 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51294 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51294 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:51294 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51294 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51306 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51320 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51320 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51320 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51320 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51320 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51336 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51336 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51336 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51336 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:51336 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51356 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51342 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51336 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51336 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51336 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51342 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51342 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51366 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51366 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51366 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51366 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:51366 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51376 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51376 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51384 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51366 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51366 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51384 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51376 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51392 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51392 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51392 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51392 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:51392 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51392 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51402 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51408 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51408 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51408 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51392 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51408 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51408 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51408 - "POST /api/cart/desk-lamp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51408 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51408 - "GET /checkout-step-one.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51408 - "POST /checkout-step-one.html HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:51408 - "GET /checkout-step-two.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51408 - "POST /checkout-step-two.html HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:51408 - "GET /checkout-complete.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51418 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51418 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51418 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51418 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:51418 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51434 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51418 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51438 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51418 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51418 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51438 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51438 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51438 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51438 - "POST /api/cart/desk-lamp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51438 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51438 - "GET /checkout-step-one.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51438 - "POST /checkout-step-one.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51440 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51440 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51440 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51440 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:51440 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51462 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51446 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51440 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51440 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51440 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51440 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51440 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51440 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51440 - "POST /api/cart/desk-lamp HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51440 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51440 - "GET /checkout-step-one.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51440 - "POST /checkout-step-one.html HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:51440 - "GET /checkout-step-two.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35546 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35546 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35546 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:35546 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:35546 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35546 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35554 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35558 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35546 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35578 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35580 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35566 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35566 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:35566 - "POST /api/cart/desk-lamp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35566 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35566 - "GET /checkout-step-one.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35566 - "POST /checkout-step-one.html HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:35566 - "GET /checkout-step-two.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35566 - "POST /checkout-step-two.html HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:35566 - "GET /checkout-complete.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35592 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35592 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35592 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:35592 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:35592 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35592 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35594 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35606 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35606 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35594 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35606 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35606 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35606 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35610 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35610 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35610 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:35610 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:35610 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35610 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35618 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35630 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35618 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35630 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35630 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35618 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35618 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35618 - "POST /api/cart/desk-lamp HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:35618 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35632 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35632 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35632 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:35632 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:35632 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35632 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35648 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35656 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35656 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35656 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35648 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35656 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35656 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:35656 - "POST /api/cart/desk-lamp HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:35656 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47800 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47800 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47800 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:47800 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:47800 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47800 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36076 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36076 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36076 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36074 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47800 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47800 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47800 - "POST /api/cart/desk-lamp HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:47800 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47800 - "GET /checkout-step-one.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47800 - "POST /checkout-step-one.html HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:47800 - "GET /checkout-step-two.html HTTP/1.1" 200 OK

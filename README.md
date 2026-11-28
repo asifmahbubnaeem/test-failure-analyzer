@@ -4,8 +4,9 @@ An AI agent that reads a failed CI run and says **why** it failed: a bug in the 
 the test, a flaky test, a broken environment, or a CI infrastructure problem. Every version is
 scored against labelled failures before it ships.
 
-**Status: week 1 of 6.** The eval harness and a one-prompt baseline exist; the agent doesn't yet.
-The plan is to beat the baseline step by step, with numbers published here.
+**Status: week 2 of 6.** The agent exists: a hand-written loop in which qwen3:8b investigates with
+read-only tools (rerun results, the run's diff, test and app source, log search) and then gives
+one validated verdict. Its first score on the new case set is next.
 
 ## How it is measured
 
@@ -33,16 +34,9 @@ repeated identical failures don't inflate the number).
 | Version | Accuracy | Each scenario once | Notes |
 | --- | --- | --- | --- |
 | Majority guess (always `product_bug`) | 36% | 33% | The floor |
-| One-prompt baseline, qwen3:8b | 56% | 54% | Environment 4/4; misses need test source or a rerun (see below) |
+| One-prompt baseline, qwen3:8b | to be measured | | |
 
 Full reports, including every answer, are in `evals/results/`.
-
-What the baseline gets wrong is mostly information a single run doesn't contain:
-
-- **Is it intermittent?** Cart API errors were called product bugs; a missing validation message and a wrong locator were called flaky. All three need to know whether the failure repeats on a rerun.
-- **What does the test actually check?** A test asserting A-to-Z order after sorting Z-to-A was blamed on the app, and a correct "item should be gone" check was blamed on the test. Both need the test's source code.
-
-Those two gaps decide the agent's first tools.
 
 ## Run it
 
@@ -54,6 +48,7 @@ git clone https://github.com/asifmahbubnaeem/tfa-failure-lab ../tfa-failure-lab
 
 python3 evals/run_eval.py --cases ../tfa-failure-lab/cases --predictor majority
 python3 evals/run_eval.py --cases ../tfa-failure-lab/cases --predictor baseline --model qwen3:8b
+python3 evals/run_eval.py --cases ../tfa-failure-lab/cases --predictor agent --model qwen3:8b
 
 python3 -m unittest discover -s tests -t .
 ```
@@ -66,4 +61,6 @@ python3 -m unittest discover -s tests -t .
 | `tfa/case.py` | Loads a case's files, never its label |
 | `tfa/schema.py` | Failure categories and the verdict the model must return |
 | `tfa/baseline.py` | One prompt, no tools |
+| `tfa/tools.py` | The agent's read-only tools, each with a size cap |
+| `tfa/agent.py` | The agent loop: step limit, tool budget, validated final verdict |
 | `evals/` | Runs a predictor over labelled cases and writes accuracy, per-category scores and a confusion matrix |

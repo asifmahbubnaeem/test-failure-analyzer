@@ -1,0 +1,213 @@
+"""Read-only tools the agent can call. Every result is plain text with a size cap: a small model
+on a laptop CPU reads slowly, and a long tool result costs minutes on the next step."""
+
+import ast
+import inspect
+import re
+from collections import Counter
+from pathlib import Path
+
+from tfa.case import Case
+from tfa.parsers import logs
+
+CAP = 2500  # characters per tool result
+CLIENT = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}:\d+\b")  # 127.0.0.1:44500
+
+
+def _cap(text: str, limit: int = CAP) -> str:
+    return text if len(text) <= limit else text[:limit] + f"\n...(cut, {len(text) - limit} more characters)"
+
+
+def _test_key(test_id: str) -> str:
+    """'tests.x::test_y[chromium]' and 'tests.x::test_y' are the same test."""
+    return re.sub(r"\[.*\]$", "", test_id)
+
+
+class Tools:
+    def __init__(self, case: Case):
+        self.case = case
+
+    # ---- what the model sees: name, description, parameters ---------------------------------
+    SPECS = [
+        ("finish", "Call this when you have enough evidence to decide. You will then be asked for your answer.", {}),
+        ("get_rerun_result", "Whether each failed test failed again when it was rerun once, right after the run. "
+         "Failing again points to a consistent cause; passing on rerun points to an intermittent one.", {}),
+        ("list_changed_files", "Files changed in this run (like a commit), with lines added and removed.", {}),
+        ("get_diff", "The full diff of this run's changes. Not every change is related to the failure.",
+         {"path": ("string", "optional: only the diff for this file", False)}),
+        ("get_test_source", "Source code of a failing test, plus the helper functions in its file that it calls.",
+         {"test": ("string", "the test name as shown in the failures list", True)}),
+        ("read_source", "Read a file from the tested code: test code under tests/, app code under shop/. "
+         "The diff names test files suite/tests/...; both spellings work. "
+         "Give a function or class name to read just that part.",
+         {"path": ("string", "e.g. tests/pages/cart_page.py or shop/app.py", True),
+          "symbol": ("string", "optional: function or class name", False)}),
+        ("search_logs", "Lines containing some text, from the test log or the application log, with counts.",
+         {"text": ("string", "text to look for, not a regex", True),
+          "log": ("string", "'app' or 'test'", True)}),
+        ("get_app_log_summary", "HTTP status counts, requests that got a server error, and exceptions in the "
+         "application log.", {}),
+    ]
+
+    @classmethod
+    def schemas(cls) -> list[dict]:
+        out = []
+        for name, desc, params in cls.SPECS:
+            props = {k: {"type": t, "description": d} for k, (t, d, _) in params.items()}
+            req = [k for k, (_, _, r) in params.items() if r]
+            out.append({"type": "function", "function": {"name": name, "description": desc,
+                        "parameters": {"type": "object", "properties": props, "required": req}}})
+        return out
+
+    def call(self, name: str, args: dict) -> str:
+        fn = getattr(self, "t_" + name, None)
+        if fn is None or not isinstance(args, dict):
+            return f"error: no tool named {name!r}" if fn is None else "error: arguments must be an object"
+        # Small models often add arguments a tool doesn't take; ignore those instead of failing.
+        accepted = set(inspect.signature(fn).parameters)
+        kwargs = {k: v for k, v in args.items() if k in accepted and isinstance(v, str)}
+        try:
+            return _cap(fn(**kwargs))
+        except TypeError as e:
+            needed = ", ".join(accepted) or "no arguments"
+            return f"error: {name} takes: {needed} ({e})"
+
+    # ---- implementations ---------------------------------------------------------------------
+    def t_get_rerun_result(self) -> str:
+        rerun = self.case.rerun
+        if rerun is None:
+            return "No rerun was recorded for this run."
+        again = {_test_key(f.test) for f in rerun.failures}
+        lines, n_again = [], 0
+        for f in self.case.report.failures:
+            if _test_key(f.test) in again:
+                n_again += 1
+                lines.append(f"- failed again: {f.test}")
+            else:
+                lines.append(f"- passed on rerun: {f.test}")
+        total = len(self.case.report.failures)
+        return f"{n_again} of {total} failed tests failed again on rerun; {total - n_again} passed.\n" + "\n".join(lines)
+
+    def _diff_files(self) -> list[tuple[str, str]]:
+        parts = re.split(r"(?m)^diff --git ", self.case.diff)
+        out = []
+        for p in parts[1:]:
+            m = re.match(r"a/(\S+) b/", p)
+            out.append((m.group(1) if m else "?", "diff --git " + p))
+        return out
+
+    def t_list_changed_files(self) -> str:
+        files = self._diff_files()
+        if not files:
+            return "No changes recorded for this run."
+        rows = []
+        for path, text in files:
+            added = sum(1 for line in text.splitlines() if line.startswith("+") and not line.startswith("+++"))
+            removed = sum(1 for line in text.splitlines() if line.startswith("-") and not line.startswith("---"))
+            rows.append(f"- {path}: +{added} -{removed}")
+        return "\n".join(rows)
+
+    def t_get_diff(self, path: str = "") -> str:
+        files = self._diff_files()
+        if path:
+            files = [(p, t) for p, t in files if p == path or p.endswith("/" + path)]
+            if not files:
+                return f"No changes to {path} in this run."
+        return "\n".join(t for _, t in files) or "No changes recorded for this run."
+
+    def _source_file(self, rel: str) -> Path:
+        root = self.case.source_dir
+        if root is None:
+            raise FileNotFoundError("no source snapshot for this run")
+        rel = rel.strip().lstrip("/")
+        if rel.startswith("suite/"):  # diffs name test files from the repository root
+            rel = rel[len("suite/"):]
+        f = (root / rel).resolve()
+        if root.resolve() not in f.parents or not f.is_file():
+            raise FileNotFoundError(f"no file {rel!r}; files are under tests/ and shop/")
+        return f
+
+    def t_read_source(self, path: str, symbol: str = "") -> str:
+        try:
+            f = self._source_file(path)
+        except FileNotFoundError as e:
+            return f"error: {e}"
+        text = f.read_text(errors="replace")
+        if symbol and f.suffix == ".py":
+            seg = _python_symbol(text, symbol)
+            return seg or f"error: no function or class {symbol!r} in {path}"
+        numbered = "\n".join(f"{i:>4} {line}" for i, line in enumerate(text.splitlines(), 1))
+        return numbered
+
+    def _find_test(self, test: str) -> tuple[str, str] | None:
+        """(relative file, function name) for a test given in any common form: the full id from the
+        failures list, a bare function name, with or without a [param] suffix."""
+        key = _test_key(test.strip())
+        module, _, func = key.rpartition("::")
+        func = func or key.split(".")[-1]
+        if module:
+            return module.replace(".", "/") + ".py", func
+        for f in self.case.report.failures:  # bare name: match it to a failing test first
+            fmod, _, fname = _test_key(f.test).rpartition("::")
+            if fname == func:
+                return fmod.replace(".", "/") + ".py", func
+        root = self.case.source_dir
+        if root is not None:  # then any test file that defines it
+            for path in sorted((root / "tests").rglob("test_*.py")):
+                if re.search(rf"^def {re.escape(func)}\(", path.read_text(errors="replace"), re.M):
+                    return str(path.relative_to(root)), func
+        return None
+
+    def t_get_test_source(self, test: str) -> str:
+        found = self._find_test(test)
+        if found is None:
+            return f"error: no test named {test!r}; use a name from the failures list"
+        rel, func = found
+        try:
+            text = self._source_file(rel).read_text(errors="replace")
+        except FileNotFoundError as e:
+            return f"error: {e}"
+        main = _python_symbol(text, func)
+        if not main:
+            return f"error: no test {func!r} in {rel}"
+        helpers = [h for h in _module_functions(text) if h != func and re.search(rf"\b{re.escape(h)}\(", main)]
+        parts = [f"# {rel}", main] + [_python_symbol(text, h) for h in helpers]
+        return "\n\n".join(parts)
+
+    def t_search_logs(self, text: str, log: str = "app") -> str:
+        source = self.case.app_log if log.strip().lower() != "test" else self.case.test_log
+        needle = text.strip().lower()
+        if not needle:
+            return "error: give some text to look for"
+        hits = Counter(
+            CLIENT.sub("<client>", line.strip())[:200] for line in source.splitlines() if needle in line.lower()
+        )
+        if not hits:
+            return f"No lines in the {log} log contain {text!r}."
+        return "\n".join(f"{n}x {line}" for line, n in hits.most_common(20))
+
+    def t_get_app_log_summary(self) -> str:
+        app = self.case.app_log
+        return "\n".join([
+            f"HTTP status counts: {logs.status_summary(app) or 'none'}",
+            "Server errors by endpoint:", *(logs.endpoint_error_rates(app) or ["(none)"]),
+            "Exceptions:", *(logs.exception_summary(app) or ["(none)"]),
+        ])
+
+
+def _python_symbol(text: str, name: str) -> str:
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return ""
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name == name:
+            return ast.get_source_segment(text, node) or ""
+    return ""
+
+
+def _module_functions(text: str) -> list[str]:
+    try:
+        return [n.name for n in ast.parse(text).body if isinstance(n, ast.FunctionDef)]
+    except SyntaxError:
+        return []

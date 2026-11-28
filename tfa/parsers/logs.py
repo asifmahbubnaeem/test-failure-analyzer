@@ -46,3 +46,25 @@ def error_lines(test_log: str, limit: int = 60) -> list[str]:
                 seen.add(key)
                 out.append(s[:300])
     return out[:limit]
+
+
+def _endpoint(path: str) -> str:
+    """Group /api/cart/desk-lamp and /api/cart/canvas-tote-bag as /api/cart/{item}."""
+    path = path.split("?")[0]
+    parts = path.strip("/").split("/")
+    if len(parts) >= 3 and parts[0] == "api":
+        return "/" + "/".join(parts[:2]) + "/{item}"
+    return path
+
+
+def endpoint_error_rates(log: str, limit: int = 8) -> list[str]:
+    """For each endpoint that returned a 5xx at least once: how many of its calls failed. A few
+    failures among many successes reads as intermittent; every call failing reads as broken."""
+    total, failed = Counter(), Counter()
+    for m in ACCESS_LINE.finditer(log):
+        key = f"{m.group(1)} {_endpoint(m.group(2))}"
+        total[key] += 1
+        if m.group(3).startswith("5"):
+            failed[key] += 1
+    rows = [f"{k}: {failed[k]} of {total[k]} calls failed with a server error" for k, _ in failed.most_common(limit)]
+    return rows

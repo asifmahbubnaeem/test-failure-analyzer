@@ -1,0 +1,174 @@
+{
+  "summary": {
+    "predictor": "agent",
+    "model": "qwen3:8b",
+    "cases": 4,
+    "scenarios": 4,
+    "accuracy": 0.5,
+    "scenario_weighted_accuracy": 0.5,
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 1,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "test_bug": {
+        "support": 1,
+        "precision": 0.5,
+        "recall": 1.0
+      },
+      "flaky": {
+        "support": 1,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "environment": {
+        "support": 1,
+        "precision": 0.5,
+        "recall": 1.0
+      }
+    },
+    "seconds_total": 2070.4,
+    "seconds_per_case": 517.6,
+    "prompt_tokens_per_case": 9167,
+    "tool_calls_per_case": 6.0,
+    "tool_use": {
+      "get_test_source": 16,
+      "search_logs": 3,
+      "read_source": 2,
+      "get_diff": 2,
+      "list_changed_files": 1
+    }
+  },
+  "rows": [
+    {
+      "case_id": "case-0005",
+      "scenario": "pb-cart-remove",
+      "expected": "product_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test expects an item to be removed from the cart, but the assertion is incorrect.",
+        "evidence": [
+          "AssertionError: assert 'Canvas Tote Bag' not in ['Canvas Tote Bag', 'Desk Lamp']",
+          "The test is checking for the removal of an item from the cart, but the expected result is not matching the actual result.",
+          "The test is failing due to an incorrect assertion, not due to a problem with the application behavior."
+        ]
+      },
+      "usage": {
+        "seconds": 425.98999999999995,
+        "prompt_tokens": 7949,
+        "output_tokens": 277,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_test_source",
+          "get_test_source",
+          "get_test_source",
+          "get_test_source",
+          "get_test_source",
+          "get_test_source"
+        ],
+        "nudges": 0
+      }
+    },
+    {
+      "case_id": "case-0013",
+      "scenario": "tb-sort-direction",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test expects the sorted list in a specific order, but the test code is using the wrong assertion.",
+        "evidence": [
+          "assert_sorted(names, reverse=True)",
+          "assert_sorted(names)",
+          "Expected sorted=['Canvas Tote Bag', 'Desk Lamp', 'Mechanical Keyboard', 'Notebook Set', 'Trail Water Bottle', 'Wireless Mouse'], got=['Wireless Mouse', 'Trail Water Bottle', 'Notebook Set', 'Mechanical Keyboard', 'Desk Lamp', 'Canvas Tote Bag']"
+        ]
+      },
+      "usage": {
+        "seconds": 740.97,
+        "prompt_tokens": 10611,
+        "output_tokens": 295,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_test_source",
+          "get_test_source",
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "get_diff"
+        ],
+        "nudges": 0
+      }
+    },
+    {
+      "case_id": "case-0017",
+      "scenario": "fl-cart-api-500",
+      "expected": "flaky",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The API endpoints for adding items to the cart are consistently returning 500 Internal Server Errors, indicating a backend issue.",
+        "evidence": [
+          "4x POST /api/cart/desk-lamp -> 500",
+          "3x POST /api/cart/canvas-tote-bag -> 500",
+          "HTTP status counts: {'200': 228, '303': 25, '500': 7}"
+        ]
+      },
+      "usage": {
+        "seconds": 478.20000000000005,
+        "prompt_tokens": 9047,
+        "output_tokens": 284,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_test_source",
+          "get_test_source",
+          "get_test_source",
+          "list_changed_files",
+          "search_logs",
+          "get_diff"
+        ],
+        "nudges": 0
+      }
+    },
+    {
+      "case_id": "case-0021",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "Missing or incorrect configuration for the TAX_RATE environment variable.",
+        "evidence": [
+          "6x KeyError: b'TAX_RATE'",
+          "6x KeyError: 'TAX_RATE'",
+          "HTTP status counts: {'200': 243, '303': 26, '500': 6}"
+        ]
+      },
+      "usage": {
+        "seconds": 425.12,
+        "prompt_tokens": 9060,
+        "output_tokens": 273,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_test_source",
+          "get_test_source",
+          "get_test_source",
+          "get_test_source",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0
+      }
+    }
+  ]
+}

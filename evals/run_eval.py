@@ -3,6 +3,7 @@
 
     python3 evals/run_eval.py --cases ../tfa-failure-lab/cases --predictor majority
     python3 evals/run_eval.py --cases ../tfa-failure-lab/cases --predictor baseline --model qwen3:8b
+    python3 evals/run_eval.py --cases ../tfa-failure-lab/cases --predictor agent --only case-0001,case-0002
 
 Writes evals/results/<time>-<predictor>.json (every answer) and .md (the summary) and prints the
 summary. Labels are read here, and only here: the predictors get the case files, never the label.
@@ -19,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from evals import metrics  # noqa: E402
-from tfa import baseline, case as case_mod  # noqa: E402
+from tfa import agent, baseline, case as case_mod  # noqa: E402
 from tfa.llm import Ollama  # noqa: E402
 from tfa.schema import InvalidVerdict  # noqa: E402
 
@@ -31,10 +32,11 @@ def load_labels(cases_dir: Path) -> dict[str, dict]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cases", required=True, help="folder of case folders (each with label.json)")
-    ap.add_argument("--predictor", choices=["majority", "baseline"], required=True)
+    ap.add_argument("--predictor", choices=["majority", "baseline", "agent"], required=True)
     ap.add_argument("--model", default="qwen3:8b")
     ap.add_argument("--ollama-url", default="http://localhost:11434")
     ap.add_argument("--only", help="comma-separated case ids")
+    ap.add_argument("--think", action="store_true", help="agent: let the model think before its final answer (slower)")
     ap.add_argument("--out", default=str(ROOT / "evals" / "results"))
     args = ap.parse_args()
 
@@ -47,6 +49,9 @@ def main() -> int:
         return 1
 
     majority = Counter(v["category"] for v in labels.values()).most_common(1)[0][0]
+    name = f"{time.strftime('%Y%m%d-%H%M%S')}-{args.predictor}"
+    out = Path(args.out)
+    trace_dir = out / f"{name}-traces"
     client = Ollama(args.model, args.ollama_url)
     rows = []
     started = time.time()
@@ -55,11 +60,19 @@ def main() -> int:
         if args.predictor == "majority":
             row["predicted"] = majority
         else:
+            trace: list = []
             try:
-                verdict, usage = baseline.classify(case_mod.load(cases_dir / case_id), client)
+                case = case_mod.load(cases_dir / case_id)
+                if args.predictor == "agent":
+                    verdict, usage = agent.investigate(case, client, trace, think_final=args.think)
+                else:
+                    verdict, usage = baseline.classify(case, client)
                 row.update(predicted=verdict.category, verdict=verdict.to_dict(), usage=usage)
             except (InvalidVerdict, RuntimeError) as e:
                 row.update(predicted=metrics.ERROR, error=str(e))
+            if trace:
+                trace_dir.mkdir(parents=True, exist_ok=True)
+                (trace_dir / f"{case_id}.jsonl").write_text("\n".join(json.dumps(t) for t in trace) + "\n")
         rows.append(row)
         mark = "ok " if row["expected"] == row["predicted"] else "MISS"
         took = f" {row['usage']['seconds']:.0f}s" if "usage" in row else ""
@@ -68,7 +81,7 @@ def main() -> int:
     pairs = [(r["expected"], r["predicted"]) for r in rows]
     used = [r["usage"] for r in rows if "usage" in r]
     summary = {
-        "predictor": args.predictor,
+        "predictor": args.predictor + (" +think" if args.think and args.predictor == "agent" else ""),
         "model": args.model if args.predictor != "majority" else None,
         "cases": len(rows),
         "scenarios": len({r["scenario"] for r in rows}),
@@ -80,9 +93,10 @@ def main() -> int:
         "seconds_per_case": round(sum(u["seconds"] for u in used) / len(used), 1) if used else None,
         "prompt_tokens_per_case": round(sum(u["prompt_tokens"] for u in used) / len(used)) if used else None,
     }
+    if args.predictor == "agent" and used:
+        summary["tool_calls_per_case"] = round(sum(u["tool_calls"] for u in used) / len(used), 1)
+        summary["tool_use"] = dict(Counter(t for u in used for t in u["tools_used"]).most_common())
 
-    name = f"{time.strftime('%Y%m%d-%H%M%S')}-{args.predictor}"
-    out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{name}.json").write_text(json.dumps({"summary": summary, "rows": rows}, indent=2) + "\n")
     md = [
@@ -94,6 +108,8 @@ def main() -> int:
     ]
     if used:
         md.append(f"- Per case: {summary['seconds_per_case']} s, {summary['prompt_tokens_per_case']} prompt tokens")
+    if "tool_calls_per_case" in summary:
+        md.append(f"- Tool calls per case: {summary['tool_calls_per_case']}; used: {summary['tool_use']}")
     md += ["", "| Category | Cases | Precision | Recall |", "| --- | --- | --- | --- |"]
     for c, s in summary["per_category"].items():
         md.append(f"| {c} | {s['support']} | {s['precision']:.0%} | {s['recall']:.0%} |")
