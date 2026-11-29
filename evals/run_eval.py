@@ -31,6 +31,84 @@ def load_labels(cases_dir: Path) -> dict[str, dict]:
     return {p.parent.name: json.loads(p.read_text()) for p in sorted(cases_dir.glob("*/label.json"))}
 
 
+def consistency(rows: list[dict]) -> tuple[int, int]:
+    """(scenarios whose cases all got the same verdict, scenarios with two or more cases)."""
+    by: dict[str, set] = {}
+    count: Counter = Counter()
+    for r in rows:
+        by.setdefault(r["scenario"], set()).add(r["predicted"])
+        count[r["scenario"]] += 1
+    multi = [sc for sc in by if count[sc] > 1]
+    return sum(len(by[sc]) == 1 for sc in multi), len(multi)
+
+
+def report(rows: list[dict], label: str, model: str | None, memory_threshold: float | None,
+           seconds_total: float) -> tuple[dict, str]:
+    """Summary and markdown for a set of scored rows. Shared with merge_results.py, so a run split
+    into parts reports exactly like a single run."""
+    pairs = [(r["expected"], r["predicted"]) for r in rows]
+    used = [r["usage"] for r in rows if "usage" in r]
+    agree, multi = consistency(rows)
+    summary = {
+        "predictor": label,
+        "model": model,
+        "cases": len(rows),
+        "scenarios": len({r["scenario"] for r in rows}),
+        "accuracy": round(metrics.accuracy(pairs), 3),
+        "scenario_weighted_accuracy": round(metrics.scenario_weighted_accuracy(rows), 3),
+        "consistent_scenarios": [agree, multi],
+        "no_answer": sum(r["predicted"] == metrics.ERROR for r in rows),
+        "per_category": metrics.per_category(pairs),
+        "seconds_total": seconds_total,
+        "seconds_per_case": round(sum(u["seconds"] for u in used) / len(used), 1) if used else None,
+        "prompt_tokens_per_case": round(sum(u["prompt_tokens"] for u in used) / len(used)) if used else None,
+        "memory_threshold": memory_threshold,
+    }
+    agent_rows = used and "tool_calls" in used[0]
+    if agent_rows:
+        summary["tool_calls_per_case"] = round(sum(u["tool_calls"] for u in used) / len(used), 1)
+        summary["no_tool_calls"] = sum(u["tool_calls"] == 0 for u in used)
+        summary["tool_use"] = dict(Counter(t for u in used for t in u["tools_used"]).most_common())
+        own = [(r["expected"], r["usage"].get("model_category", r["predicted"])) if "usage" in r
+               else (r["expected"], r["predicted"]) for r in rows]
+        summary["model_only_accuracy"] = round(metrics.accuracy(own), 3)
+        summary["memory_shown"] = {r["case_id"]: r["usage"]["memory_shown"] for r in rows
+                                   if r.get("usage", {}).get("memory_shown")}
+        summary["guardrails_fired"] = {r["case_id"]: r["usage"]["guardrails"] for r in rows
+                                       if r.get("usage", {}).get("guardrails")}
+    md = [
+        f"# {label}" + (f" ({model})" if model else ""),
+        "",
+        f"- Cases: {summary['cases']} from {summary['scenarios']} scenarios",
+        f"- Accuracy: {summary['accuracy']:.0%} (each scenario counted once: {summary['scenario_weighted_accuracy']:.0%})",
+    ]
+    if multi:
+        md.append(f"- Consistent: in {agree} of {multi} scenarios every run got the same verdict")
+    md.append(f"- No valid answer: {summary['no_answer']}")
+    if used:
+        md.append(f"- Per case: {summary['seconds_per_case']} s, {summary['prompt_tokens_per_case']} prompt tokens")
+    if agent_rows:
+        md.append(f"- Tool calls per case: {summary['tool_calls_per_case']} ({summary['no_tool_calls']} cases "
+                  f"with none); used: {summary['tool_use']}")
+        if memory_threshold is not None:
+            md.append(f"- Past failures shown: {len(summary['memory_shown'])} of {len(rows)} cases got a match "
+                      f"above {memory_threshold}")
+        md.append(f"- Model alone, before guardrails: {summary['model_only_accuracy']:.0%}; "
+                  f"guardrails changed: {summary['guardrails_fired'] or 'none'}")
+    md += ["", "| Category | Cases | Precision | Recall |", "| --- | --- | --- | --- |"]
+    for c, s in summary["per_category"].items():
+        md.append(f"| {c} | {s['support']} | {s['precision']:.0%} | {s['recall']:.0%} |")
+    md += ["", "Confusion matrix (rows: true category):", "", metrics.confusion_table(pairs), ""]
+    misses = [r for r in rows if r["expected"] != r["predicted"]]
+    if misses:
+        md += ["Misses:", ""] + [
+            f"- {r['case_id']} ({r['scenario']}): expected {r['expected']}, got {r['predicted']}"
+            + (f": {r['verdict']['root_cause']}" if "verdict" in r else f": {r.get('error', '')}")
+            for r in misses
+        ]
+    return summary, "\n".join(md) + "\n"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cases", required=True, help="folder of case folders (each with label.json)")
@@ -93,65 +171,15 @@ def main() -> int:
         took = f" {row['usage']['seconds']:.0f}s" if "usage" in row else ""
         print(f"[{i:>2}/{len(labels)}] {mark} {case_id} expected={row['expected']:<12} got={row['predicted']}{took}", flush=True)
 
-    pairs = [(r["expected"], r["predicted"]) for r in rows]
-    used = [r["usage"] for r in rows if "usage" in r]
-    summary = {
-        "predictor": args.predictor + (" +think" if args.think and args.predictor == "agent" else "")
-        + (" -guardrails" if args.no_guardrails and args.predictor == "agent" else "")
-        + (f" +memory({args.memory})" if memory else ""),
-        "model": args.model if args.predictor != "majority" else None,
-        "cases": len(rows),
-        "scenarios": len({r["scenario"] for r in rows}),
-        "accuracy": round(metrics.accuracy(pairs), 3),
-        "scenario_weighted_accuracy": round(metrics.scenario_weighted_accuracy(rows), 3),
-        "no_answer": sum(r["predicted"] == metrics.ERROR for r in rows),
-        "per_category": metrics.per_category(pairs),
-        "seconds_total": round(time.time() - started, 1),
-        "seconds_per_case": round(sum(u["seconds"] for u in used) / len(used), 1) if used else None,
-        "prompt_tokens_per_case": round(sum(u["prompt_tokens"] for u in used) / len(used)) if used else None,
-    }
-    if args.predictor == "agent" and used:
-        summary["tool_calls_per_case"] = round(sum(u["tool_calls"] for u in used) / len(used), 1)
-        summary["tool_use"] = dict(Counter(t for u in used for t in u["tools_used"]).most_common())
-        own = [(r["expected"], r["usage"].get("model_category", r["predicted"])) if "usage" in r
-               else (r["expected"], r["predicted"]) for r in rows]
-        summary["model_only_accuracy"] = round(metrics.accuracy(own), 3)
-        summary["memory_shown"] = {r["case_id"]: r["usage"]["memory_shown"] for r in rows
-                                   if r.get("usage", {}).get("memory_shown")}
-        summary["guardrails_fired"] = {r["case_id"]: r["usage"]["guardrails"] for r in rows
-                                       if r.get("usage", {}).get("guardrails")}
-
+    label = (args.predictor + (" +think" if args.think and args.predictor == "agent" else "")
+             + (" -guardrails" if args.no_guardrails and args.predictor == "agent" else "")
+             + (f" +memory({args.memory})" if memory else ""))
+    summary, md = report(rows, label, args.model if args.predictor != "majority" else None,
+                         memory.threshold if memory else None, round(time.time() - started, 1))
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{name}.json").write_text(json.dumps({"summary": summary, "rows": rows}, indent=2) + "\n")
-    md = [
-        f"# {summary['predictor']}" + (f" ({args.model})" if summary["model"] else ""),
-        "",
-        f"- Cases: {summary['cases']} from {summary['scenarios']} scenarios",
-        f"- Accuracy: {summary['accuracy']:.0%} (each scenario counted once: {summary['scenario_weighted_accuracy']:.0%})",
-        f"- No valid answer: {summary['no_answer']}",
-    ]
-    if used:
-        md.append(f"- Per case: {summary['seconds_per_case']} s, {summary['prompt_tokens_per_case']} prompt tokens")
-    if "tool_calls_per_case" in summary:
-        md.append(f"- Tool calls per case: {summary['tool_calls_per_case']}; used: {summary['tool_use']}")
-        if memory:
-            md.append(f"- Past failures shown: {len(summary['memory_shown'])} of {len(rows)} cases got a match "
-                      f"above {memory.threshold}")
-        md.append(f"- Model alone, before guardrails: {summary['model_only_accuracy']:.0%}; "
-                  f"guardrails changed: {summary['guardrails_fired'] or 'none'}")
-    md += ["", "| Category | Cases | Precision | Recall |", "| --- | --- | --- | --- |"]
-    for c, s in summary["per_category"].items():
-        md.append(f"| {c} | {s['support']} | {s['precision']:.0%} | {s['recall']:.0%} |")
-    md += ["", "Confusion matrix (rows: true category):", "", metrics.confusion_table(pairs), ""]
-    misses = [r for r in rows if r["expected"] != r["predicted"]]
-    if misses:
-        md += ["Misses:", ""] + [
-            f"- {r['case_id']} ({r['scenario']}): expected {r['expected']}, got {r['predicted']}"
-            + (f": {r['verdict']['root_cause']}" if "verdict" in r else f": {r.get('error', '')}")
-            for r in misses
-        ]
-    (out / f"{name}.md").write_text("\n".join(md) + "\n")
-    print("\n" + "\n".join(md))
+    (out / f"{name}.md").write_text(md)
+    print("\n" + md)
     print(f"Saved: {out / name}.json and .md")
     return 0
 

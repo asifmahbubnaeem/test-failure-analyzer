@@ -1,0 +1,199 @@
+{
+  "summary": {
+    "predictor": "agent +memory(recurring)",
+    "model": "qwen3:8b",
+    "cases": 4,
+    "scenarios": 4,
+    "accuracy": 1.0,
+    "scenario_weighted_accuracy": 1.0,
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "test_bug": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "environment": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "seconds_total": 2129.2,
+    "seconds_per_case": 532.3,
+    "prompt_tokens_per_case": 3697,
+    "tool_calls_per_case": 0.2,
+    "tool_use": {
+      "search_logs": 1
+    },
+    "model_only_accuracy": 1.0,
+    "memory_shown": {
+      "case-0001": [
+        [
+          "hist-0001",
+          0.917
+        ]
+      ],
+      "case-0007": [
+        [
+          "hist-0004",
+          0.933
+        ]
+      ],
+      "case-0011": [
+        [
+          "hist-0006",
+          0.917
+        ]
+      ],
+      "case-0022": [
+        [
+          "hist-0011",
+          0.938
+        ]
+      ]
+    },
+    "guardrails_fired": {}
+  },
+  "rows": [
+    {
+      "case_id": "case-0001",
+      "scenario": "pb-sort-price",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application sorts products by the displayed price text instead of the numerical value, leading to incorrect sorting order.",
+        "evidence": [
+          "Similar past failures, already resolved as product_bug: shop.js sorts by the displayed price text instead of the number, so $9.99 sorts after $79.00",
+          "In common with this run: failing tests: test_catalog::test_sort_by_price_high_low, test_catalog::test_sort_by_price_low_high",
+          "error messages: AssertionError: Expected sorted=[<n>, <n>, <n>, <n>, <n>, <n>], got=[<n>, <n>, <n>, <n>, <n>, <n>]"
+        ]
+      },
+      "usage": {
+        "seconds": 630.62,
+        "prompt_tokens": 3771,
+        "output_tokens": 224,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0001",
+            0.917
+          ]
+        ],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0007",
+      "scenario": "pb-checkout-validation",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application's checkout validation incorrectly checks for `None` instead of empty strings, allowing empty fields without error messages.",
+        "evidence": [
+          "Checkout validation checks for None instead of empty strings, so empty fields are accepted",
+          "The test expects an error message when fields are empty, but the application does not trigger the error",
+          "The failure repeats on rerun and the application log shows no setup problems"
+        ]
+      },
+      "usage": {
+        "seconds": 476.01,
+        "prompt_tokens": 3016,
+        "output_tokens": 224,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0004",
+            0.933
+          ]
+        ],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0011",
+      "scenario": "tb-confirmation-text",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is asserting the wrong expected value, expecting 'ORDER PLACED' but the actual text is 'THANK YOU FOR YOUR ORDER!'.",
+        "evidence": [
+          "assert 'ORDER PLACED' in 'THANK YOU FOR YOUR ORDER!'",
+          "Test expects 'ORDER PLACED' but the page correctly says 'Thank you for your order!'",
+          "The failure repeats on rerun and the test's own code is wrong (wrong expected value)"
+        ]
+      },
+      "usage": {
+        "seconds": 474.99,
+        "prompt_tokens": 3026,
+        "output_tokens": 215,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0006",
+            0.917
+          ]
+        ],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0022",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The TAX_RATE environment variable is missing, causing the application to crash with KeyError and leading to server errors on the checkout-step-two.html endpoint.",
+        "evidence": [
+          "6x KeyError: b'TAX_RATE'",
+          "6x KeyError: 'TAX_RATE'",
+          "GET /checkout-step-two.html: 6 of 6 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 547.52,
+        "prompt_tokens": 4975,
+        "output_tokens": 228,
+        "steps": 2,
+        "tool_calls": 1,
+        "tools_used": [
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0011",
+            0.938
+          ]
+        ],
+        "model_category": "environment",
+        "guardrails": []
+      }
+    }
+  ]
+}
