@@ -51,3 +51,19 @@ class Ollama:
             output_tokens=data.get("eval_count", 0),
             tool_calls=data.get("message", {}).get("tool_calls") or None,
         )
+
+    def embed(self, texts: list[str], model: str | None = None) -> list[list[float]]:
+        """One vector per text, from an embedding model (e.g. nomic-embed-text), in one call."""
+        body = {"model": model or self.model, "input": texts}
+        req = urllib.request.Request(
+            f"{self.url}/api/embed", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                data = json.load(r)
+        except (urllib.error.URLError, http.client.HTTPException, OSError, json.JSONDecodeError) as e:
+            raise RuntimeError(f"Ollama embed failed ({self.url}): {e}") from e
+        vectors = data.get("embeddings") or []
+        if len(vectors) != len(texts):
+            raise RuntimeError(f"Ollama embed returned {len(vectors)} vectors for {len(texts)} texts")
+        return vectors

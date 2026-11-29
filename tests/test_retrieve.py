@@ -3,7 +3,7 @@ from pathlib import Path
 
 from tfa import history
 from tfa.case import load
-from tfa.retrieve import KeywordRetriever, features, similarity
+from tfa.retrieve import EmbeddingRetriever, HybridRetriever, KeywordRetriever, cosine, features, similarity
 from tfa.signature import Signature, extract
 
 V2 = Path(__file__).parent / "fixtures" / "cases_v2"
@@ -49,3 +49,56 @@ class RetrieverTests(unittest.TestCase):
     def test_resolution_text(self):
         r = next(r for r in self.records if r.record_id == "case-0026")
         self.assertTrue(r.resolution().startswith("product_bug: "))
+
+
+class FakeEmbedder:
+    """Bag-of-words vectors: similar text, similar vector. Records every call."""
+
+    def __init__(self):
+        self.calls = []
+
+    def embed(self, texts, model=None):
+        self.calls.append((list(texts), model))
+        out = []
+        for t in texts:
+            v = [0.0] * 64
+            for w in t.split():
+                v[sum(map(ord, w)) % 64] += 1.0
+            out.append(v)
+        return out
+
+
+class EmbeddingRetrieverTests(unittest.TestCase):
+    def setUp(self):
+        self.records = history.build(V2)
+        self.fake = FakeEmbedder()
+
+    def test_documents_embedded_once_with_prefixes(self):
+        r = EmbeddingRetriever(self.records, self.fake, "nomic-embed-text")
+        r.search(extract(load(V2 / "case-0103")))
+        docs, model = self.fake.calls[0]
+        self.assertEqual((len(docs), model), (len(self.records), "nomic-embed-text"))
+        self.assertTrue(all(t.startswith("search_document: ") for t in docs))
+        self.assertTrue(self.fake.calls[1][0][0].startswith("search_query: "))
+        self.assertEqual(len(self.fake.calls), 2)
+
+    def test_finds_itself_and_honours_exclusion(self):
+        r = EmbeddingRetriever(self.records, self.fake)
+        sig = extract(load(V2 / "case-0103"))
+        self.assertEqual(r.search(sig, k=1)[0].record.record_id, "case-0103")
+        scenario = next(x.scenario for x in self.records if x.record_id == "case-0103")
+        self.assertNotIn(scenario, {m.record.scenario for m in r.search(sig, k=10, exclude_scenario=scenario)})
+
+    def test_hybrid_is_the_mean_of_both(self):
+        kw, em = KeywordRetriever(self.records), EmbeddingRetriever(self.records, self.fake)
+        sig = extract(load(V2 / "case-0102"))
+        h = {m.record.record_id: m.score for m in HybridRetriever(kw, em).search(sig, k=10)}
+        k = {m.record.record_id: m.score for m in kw.search(sig, k=10)}
+        e = {m.record.record_id: m.score for m in em.search(sig, k=10)}
+        for rid in h:
+            self.assertAlmostEqual(h[rid], (k[rid] + e[rid]) / 2)
+
+    def test_cosine(self):
+        self.assertAlmostEqual(cosine([1, 0], [1, 0]), 1.0)
+        self.assertAlmostEqual(cosine([1, 0], [0, 1]), 0.0)
+        self.assertEqual(cosine([0, 0], [1, 0]), 0.0)
