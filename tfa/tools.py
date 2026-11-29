@@ -24,8 +24,9 @@ def _test_key(test_id: str) -> str:
 
 
 class Tools:
-    def __init__(self, case: Case):
+    def __init__(self, case: Case, memory=None):
         self.case = case
+        self.memory = memory  # tfa.memory.Memory, or None when the agent runs without history
 
     # ---- what the model sees: name, description, parameters ---------------------------------
     SPECS = [
@@ -47,12 +48,17 @@ class Tools:
           "log": ("string", "'app' or 'test'", True)}),
         ("get_app_log_summary", "HTTP status counts, requests that got a server error, and exceptions in the "
          "application log.", {}),
+        ("search_history", "Resolved past failures that look most like this run, with a similarity score "
+         "(0 to 1) and what they have in common. Low scores are probably unrelated.", {}),
     ]
+    MEMORY_TOOLS = {"search_history"}
 
     @classmethod
-    def schemas(cls) -> list[dict]:
+    def schemas(cls, with_memory: bool = False) -> list[dict]:
         out = []
         for name, desc, params in cls.SPECS:
+            if name in cls.MEMORY_TOOLS and not with_memory:
+                continue
             props = {k: {"type": t, "description": d} for k, (t, d, _) in params.items()}
             req = [k for k, (_, _, r) in params.items() if r]
             out.append({"type": "function", "function": {"name": name, "description": desc,
@@ -73,6 +79,14 @@ class Tools:
             return f"error: {name} takes: {needed} ({e})"
 
     # ---- implementations ---------------------------------------------------------------------
+    def t_search_history(self) -> str:
+        if self.memory is None:
+            return "No history of past failures is available."
+        from tfa import memory as mem
+        from tfa.signature import extract
+        sig = extract(self.case)
+        return mem.describe(sig, self.memory.search(sig))
+
     def t_get_rerun_result(self) -> str:
         rerun = self.case.rerun
         if rerun is None:

@@ -16,7 +16,8 @@ from tfa.case import Case
 from tfa.llm import Ollama
 from tfa.schema import CATEGORIES, DEFINITIONS, JSON_SCHEMA, InvalidVerdict, Verdict, validate
 from tfa.tools import Tools, _cap
-from tfa import guardrails
+from tfa import guardrails, signature
+from tfa import memory as mem
 
 MAX_STEPS = 6  # model turns that may call tools
 MAX_TOOL_CALLS = 10
@@ -49,10 +50,15 @@ FINAL = (
     "and evidence (at most 3 short quotes from what you read)."
 )
 
+MEMORY_RULE = (
+    "\nSimilar past failures, when listed, are evidence to check against this run, not answers to copy: "
+    "follow one only if this run's own evidence fits it, and say so in your evidence."
+)
+
 NUDGE = "Call a tool to look further, or call finish if you have enough evidence. Do not describe: call."
 
 
-def overview(case: Case) -> str:
+def overview(case: Case, memory=None) -> str:
     r = case.report
     lines = [f"Run result: {r.tests} tests, {len(r.failures)} failed, {r.passed} passed, {r.skipped} skipped.",
              "Failing tests:"]
@@ -71,15 +77,19 @@ def overview(case: Case) -> str:
         "", f"Source of the first failing test ({first}):", _cap(tools.call("get_test_source", {"test": first}), 1500),
         "", "Application log summary:", tools.call("get_app_log_summary", {}),
     ]
+    if memory is not None:
+        sig = signature.extract(case)
+        lines += ["", "Similar past failures, already resolved (shown only above a similarity of "
+                  f"{memory.threshold:.1f}):", mem.describe(sig, memory.similar(sig))]
     return "\n".join(lines)
 
 
 def investigate(case: Case, client: Ollama, trace: list | None = None,
-                think_final: bool = False, guard: bool = True) -> tuple[Verdict, dict]:
+                think_final: bool = False, guard: bool = True, memory=None) -> tuple[Verdict, dict]:
     """Investigate, answer, then (unless guard is False) apply the deterministic guardrails.
     usage["model_category"] keeps the model's own answer; usage["guardrails"] lists rules that fired."""
     trace = trace if trace is not None else []
-    verdict, usage = _investigate(case, client, trace, think_final)
+    verdict, usage = _investigate(case, client, trace, think_final, memory)
     usage["model_category"], usage["guardrails"] = verdict.category, []
     if guard:
         verdict, usage["guardrails"] = guardrails.apply(case, verdict)
@@ -88,11 +98,15 @@ def investigate(case: Case, client: Ollama, trace: list | None = None,
     return verdict, usage
 
 
-def _investigate(case: Case, client: Ollama, trace: list, think_final: bool) -> tuple[Verdict, dict]:
-    tools = Tools(case)
-    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": overview(case)}]
+def _investigate(case: Case, client: Ollama, trace: list, think_final: bool, memory=None) -> tuple[Verdict, dict]:
+    tools = Tools(case, memory)
+    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": overview(case, memory)}]
     usage = {"seconds": 0.0, "prompt_tokens": 0, "output_tokens": 0, "steps": 0, "tool_calls": 0,
-             "tools_used": [], "nudges": 0}
+             "tools_used": [], "nudges": 0, "memory_shown": []}
+    if memory is not None:
+        shown = memory.similar(signature.extract(case))
+        usage["memory_shown"] = [[m.record.record_id, round(m.score, 3)] for m in shown]
+        trace.append({"kind": "memory", "shown": usage["memory_shown"], "excluded": memory.exclude_scenario is not None})
     failed_calls: set[str] = set()
 
     def account(reply):
@@ -101,7 +115,7 @@ def _investigate(case: Case, client: Ollama, trace: list, think_final: bool) -> 
         usage["output_tokens"] += reply.output_tokens
 
     for step in range(1, MAX_STEPS + 1):
-        reply = client.chat(messages, tools=Tools.schemas())
+        reply = client.chat(messages, tools=Tools.schemas(with_memory=memory is not None))
         account(reply)
         usage["steps"] = step
         calls = reply.tool_calls or []
@@ -143,7 +157,7 @@ def _investigate(case: Case, client: Ollama, trace: list, think_final: bool) -> 
             trace.append({"kind": "tool", "step": step, "name": name, "args": args, "result": result[:1500]})
             messages.append({"role": "tool", "tool_name": name, "content": result})
 
-    messages.append({"role": "user", "content": FINAL})
+    messages.append({"role": "user", "content": FINAL + (MEMORY_RULE if memory is not None else "")})
     last_error = ""
     for _ in range(2):
         reply = client.chat(messages, json_schema=JSON_SCHEMA, think=think_final)
