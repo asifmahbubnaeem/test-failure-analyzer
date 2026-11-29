@@ -1,0 +1,313 @@
+{
+  "summary": {
+    "predictor": "agent +memory(new)",
+    "model": "qwen3:8b",
+    "cases": 8,
+    "scenarios": 4,
+    "accuracy": 0.625,
+    "scenario_weighted_accuracy": 0.625,
+    "consistent_scenarios": [
+      3,
+      4
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 8,
+        "precision": 1.0,
+        "recall": 0.625
+      },
+      "test_bug": {
+        "support": 0,
+        "precision": 0.0,
+        "recall": 0.0
+      }
+    },
+    "seconds_total": 7645.4,
+    "seconds_per_case": 955.6,
+    "prompt_tokens_per_case": 14160,
+    "memory_threshold": 0.6,
+    "tool_calls_per_case": 4.5,
+    "no_tool_calls": 0,
+    "tool_use": {
+      "search_logs": 14,
+      "get_test_source": 10,
+      "read_source": 8,
+      "get_diff": 2,
+      "get_rerun_result": 2
+    },
+    "model_only_accuracy": 0.625,
+    "memory_shown": {},
+    "guardrails_fired": {}
+  },
+  "rows": [
+    {
+      "case_id": "case-0001",
+      "scenario": "pb-sort-price",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application's sorting logic is not handling numeric values properly, as it is using string comparison instead of numerical sorting.",
+        "evidence": [
+          "const priceKey = (el) => el.querySelector('.inventory_item_price').textContent.trim();",
+          "Expected sorted=[9.99, 12.49, 15.99, 24.99, 34.5, 79.0], got=[12.49, 15.99, 24.99, 34.5, 79.0, 9.99]",
+          "Expected sorted=[79.0, 34.5, 24.99, 15.99, 12.49, 9.99], got=[9.99, 79.0, 34.5, 24.99, 15.99, 12.49]"
+        ]
+      },
+      "usage": {
+        "seconds": 1591.7000000000003,
+        "prompt_tokens": 19940,
+        "output_tokens": 470,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "get_diff"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0002",
+      "scenario": "pb-sort-price",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application's sorting functionality is not working correctly, as the prices are not being sorted in the expected order.",
+        "evidence": [
+          "AssertionError: Expected sorted=[9.99, 12.49, 15.99, 24.99, 34.5, 79.0], got=[12.49, 15.99, 24.99, 34.5, 79.0, 9.99]",
+          "AssertionError: Expected sorted=[79.0, 34.5, 24.99, 15.99, 12.49, 9.99], got=[9.99, 79.0, 34.5, 24.99, 15.99, 12.49]",
+          "const priceKey = (el) => el.querySelector('.inventory_item_price').textContent.trim();"
+        ]
+      },
+      "usage": {
+        "seconds": 1411.68,
+        "prompt_tokens": 19973,
+        "output_tokens": 402,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "read_source",
+          "get_test_source",
+          "get_test_source",
+          "search_logs",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0003",
+      "scenario": "pb-tax-rounding",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application's logic for calculating totals is incorrect, leading to a mismatch between the expected and actual total.",
+        "evidence": [
+          "tax = (subtotal * rate).quantize(CENT, rounding=ROUND_DOWN)",
+          "total = (subtotal * (1 + rate)).quantize(CENT, rounding=ROUND_HALF_UP)",
+          "AssertionError: Total mismatch. Item(50.49) + Tax(4.03) != Total(54.53)"
+        ]
+      },
+      "usage": {
+        "seconds": 750.8199999999999,
+        "prompt_tokens": 9818,
+        "output_tokens": 329,
+        "steps": 4,
+        "tool_calls": 3,
+        "tools_used": [
+          "search_logs",
+          "read_source",
+          "get_test_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0004",
+      "scenario": "pb-tax-rounding",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application's logic for calculating totals is incorrect due to inconsistent rounding methods.",
+        "evidence": [
+          "tax = (subtotal * rate).quantize(CENT, rounding=ROUND_DOWN)",
+          "total = (subtotal * (1 + rate)).quantize(CENT, rounding=ROUND_HALF_UP)",
+          "Total mismatch. Item(50.49) + Tax(4.03) != Total(54.53)"
+        ]
+      },
+      "usage": {
+        "seconds": 753.84,
+        "prompt_tokens": 12416,
+        "output_tokens": 314,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "get_rerun_result"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0005",
+      "scenario": "pb-cart-remove",
+      "expected": "product_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is incorrectly asserting that an item is removed from the cart when it is not, likely due to the `remove_item` method not functioning as expected.",
+        "evidence": [
+          "AssertionError: assert 'Canvas Tote Bag' not in ['Canvas Tote Bag', 'Desk Lamp']",
+          "The test expects that removing an item from the cart will exclude it from the list of remaining items.",
+          "The test data and assertions are correct, so the issue lies within the test code itself."
+        ]
+      },
+      "usage": {
+        "seconds": 854.84,
+        "prompt_tokens": 14586,
+        "output_tokens": 394,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "get_diff",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0006",
+      "scenario": "pb-cart-remove",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The `remove_from_cart` function is using `name = %s` instead of `slug = %s` to find the product ID, leading to incorrect removal of items from the cart.",
+        "evidence": [
+          "The test expects the item 'Canvas Tote Bag' to be removed, but it remains in the cart.",
+          "The `remove_from_cart` function uses `name = %s` to find the product ID, not `slug = %s`.",
+          "The test failure is consistent across reruns, indicating a persistent issue in the application logic."
+        ]
+      },
+      "usage": {
+        "seconds": 711.81,
+        "prompt_tokens": 10715,
+        "output_tokens": 392,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0007",
+      "scenario": "pb-checkout-validation",
+      "expected": "product_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is timing out because the error message is not appearing as expected, likely due to a change in the application's logic affecting how error messages are shown.",
+        "evidence": [
+          "playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 10000ms exceeded.",
+          "The test code is waiting for the error message to be visible, but the application is not displaying it.",
+          "No lines in the app log contain 'Error'."
+        ]
+      },
+      "usage": {
+        "seconds": 847.15,
+        "prompt_tokens": 14445,
+        "output_tokens": 378,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "search_logs",
+          "get_rerun_result"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0008",
+      "scenario": "pb-checkout-validation",
+      "expected": "product_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is using empty strings as input, but the application is checking for `None` instead, leading to no error message being displayed.",
+        "evidence": [
+          "The test fills the form with empty strings but the app checks for `None`.",
+          "The application log does not show the error message 'Error: First name is required.'",
+          "The test expects an error message when fields are empty, but the application does not trigger an error in this case."
+        ]
+      },
+      "usage": {
+        "seconds": 723.29,
+        "prompt_tokens": 11387,
+        "output_tokens": 345,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "read_source",
+          "get_test_source",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    }
+  ]
+}
