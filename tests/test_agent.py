@@ -38,11 +38,20 @@ class AgentTests(unittest.TestCase):
         trace = []
         verdict, usage = agent.investigate(case, model, trace)
         self.assertEqual((verdict.category, usage["tool_calls"], usage["steps"]), ("test_bug", 2, 3))
+        self.assertEqual((usage["model_category"], usage["guardrails"]), ("test_bug", []))
         tool_msgs = [m for m in model.requests[2]["messages"] if m["role"] == "tool"]
         self.assertIn("failed again", tool_msgs[0]["content"])
         self.assertIn("assert_sorted(names)", tool_msgs[1]["content"])
         self.assertIsNotNone(model.requests[-1]["schema"])  # the last call asks for the verdict schema
         self.assertEqual([t["kind"] for t in trace].count("tool"), 2)
+
+    def test_guardrail_overrides_and_keeps_the_model_answer(self):
+        model = ScriptedModel([call("finish")], FINAL)
+        verdict, usage = agent.investigate(load(V2 / "case-0102"), model)
+        self.assertEqual((verdict.category, usage["model_category"], usage["guardrails"]),
+                         ("flaky", "test_bug", ["rerun-passed"]))
+        verdict, usage = agent.investigate(load(V2 / "case-0102"), ScriptedModel([call("finish")], FINAL), guard=False)
+        self.assertEqual(verdict.category, "test_bug")
 
     def test_label_never_reaches_the_model(self):
         case = load(V2 / "case-0026")

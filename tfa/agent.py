@@ -16,6 +16,7 @@ from tfa.case import Case
 from tfa.llm import Ollama
 from tfa.schema import CATEGORIES, DEFINITIONS, JSON_SCHEMA, InvalidVerdict, Verdict, validate
 from tfa.tools import Tools, _cap
+from tfa import guardrails
 
 MAX_STEPS = 6  # model turns that may call tools
 MAX_TOOL_CALLS = 10
@@ -74,12 +75,24 @@ def overview(case: Case) -> str:
 
 
 def investigate(case: Case, client: Ollama, trace: list | None = None,
-                think_final: bool = False) -> tuple[Verdict, dict]:
+                think_final: bool = False, guard: bool = True) -> tuple[Verdict, dict]:
+    """Investigate, answer, then (unless guard is False) apply the deterministic guardrails.
+    usage["model_category"] keeps the model's own answer; usage["guardrails"] lists rules that fired."""
+    trace = trace if trace is not None else []
+    verdict, usage = _investigate(case, client, trace, think_final)
+    usage["model_category"], usage["guardrails"] = verdict.category, []
+    if guard:
+        verdict, usage["guardrails"] = guardrails.apply(case, verdict)
+        if usage["guardrails"]:
+            trace.append({"kind": "guardrail", "fired": usage["guardrails"], "category": verdict.category})
+    return verdict, usage
+
+
+def _investigate(case: Case, client: Ollama, trace: list, think_final: bool) -> tuple[Verdict, dict]:
     tools = Tools(case)
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": overview(case)}]
     usage = {"seconds": 0.0, "prompt_tokens": 0, "output_tokens": 0, "steps": 0, "tool_calls": 0,
              "tools_used": [], "nudges": 0}
-    trace = trace if trace is not None else []
     failed_calls: set[str] = set()
 
     def account(reply):

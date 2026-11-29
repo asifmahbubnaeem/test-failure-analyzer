@@ -1,0 +1,168 @@
+{
+  "summary": {
+    "predictor": "agent",
+    "model": "qwen3:8b",
+    "cases": 4,
+    "scenarios": 4,
+    "accuracy": 0.75,
+    "scenario_weighted_accuracy": 0.75,
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "test_bug": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "flaky": {
+        "support": 1,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "environment": {
+        "support": 1,
+        "precision": 0.5,
+        "recall": 1.0
+      }
+    },
+    "seconds_total": 3614.9,
+    "seconds_per_case": 903.7,
+    "prompt_tokens_per_case": 13490,
+    "tool_calls_per_case": 5.0,
+    "tool_use": {
+      "read_source": 11,
+      "search_logs": 5,
+      "get_test_source": 4
+    }
+  },
+  "rows": [
+    {
+      "case_id": "case-0005",
+      "scenario": "pb-cart-remove",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The cart item removal is not functioning correctly due to a mismatch between the product identifier used in the database query and the actual product identifier.",
+        "evidence": [
+          "assert 'Canvas Tote Bag' not in ['Canvas Tote Bag', 'Desk Lamp']",
+          "AND product_id = (SELECT id FROM products WHERE name = %s)",
+          "names = inventory_page.get_product_names()[:2]"
+        ]
+      },
+      "usage": {
+        "seconds": 808.46,
+        "prompt_tokens": 11517,
+        "output_tokens": 319,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0
+      }
+    },
+    {
+      "case_id": "case-0013",
+      "scenario": "tb-sort-direction",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test expected a sorted list in ascending order but the code is asserting for descending order.",
+        "evidence": [
+          "assert_sorted(names)",
+          "def test_sort_by_name_za(page: Page):",
+          "inventory_page.sort_by(\"za\")"
+        ]
+      },
+      "usage": {
+        "seconds": 1029.74,
+        "prompt_tokens": 15564,
+        "output_tokens": 243,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "read_source",
+          "read_source"
+        ],
+        "nudges": 0
+      }
+    },
+    {
+      "case_id": "case-0017",
+      "scenario": "fl-cart-api-500",
+      "expected": "flaky",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The server is failing to process POST requests to the cart API endpoint, resulting in 500 Internal Server Errors.",
+        "evidence": [
+          "4x INFO:     <client> - \"POST /api/cart/desk-lamp HTTP/1.1\" 500 Internal Server Error",
+          "3x INFO:     <client> - \"POST /api/cart/canvas-tote-bag HTTP/1.1\" 500 Internal Server Error",
+          "The test passed on rerun, suggesting the issue is intermittent but consistent in the environment."
+        ]
+      },
+      "usage": {
+        "seconds": 1029.02,
+        "prompt_tokens": 13491,
+        "output_tokens": 539,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs"
+        ],
+        "nudges": 0
+      }
+    },
+    {
+      "case_id": "case-0021",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The server is failing to handle requests to '/checkout-step-two.html' due to a KeyError related to 'TAX_RATE'.",
+        "evidence": [
+          "GET /checkout-step-two.html: 6 of 6 calls failed with a server error",
+          "6x KeyError: b'TAX_RATE'",
+          "6x KeyError: 'TAX_RATE'"
+        ]
+      },
+      "usage": {
+        "seconds": 747.3900000000001,
+        "prompt_tokens": 13390,
+        "output_tokens": 276,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "read_source",
+          "read_source"
+        ],
+        "nudges": 0
+      }
+    }
+  ]
+}

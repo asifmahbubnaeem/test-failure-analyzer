@@ -37,6 +37,7 @@ def main() -> int:
     ap.add_argument("--ollama-url", default="http://localhost:11434")
     ap.add_argument("--only", help="comma-separated case ids")
     ap.add_argument("--think", action="store_true", help="agent: let the model think before its final answer (slower)")
+    ap.add_argument("--no-guardrails", action="store_true", help="agent: report the model's own answers only")
     ap.add_argument("--out", default=str(ROOT / "evals" / "results"))
     args = ap.parse_args()
 
@@ -64,7 +65,8 @@ def main() -> int:
             try:
                 case = case_mod.load(cases_dir / case_id)
                 if args.predictor == "agent":
-                    verdict, usage = agent.investigate(case, client, trace, think_final=args.think)
+                    verdict, usage = agent.investigate(case, client, trace, think_final=args.think,
+                                                     guard=not args.no_guardrails)
                 else:
                     verdict, usage = baseline.classify(case, client)
                 row.update(predicted=verdict.category, verdict=verdict.to_dict(), usage=usage)
@@ -81,7 +83,8 @@ def main() -> int:
     pairs = [(r["expected"], r["predicted"]) for r in rows]
     used = [r["usage"] for r in rows if "usage" in r]
     summary = {
-        "predictor": args.predictor + (" +think" if args.think and args.predictor == "agent" else ""),
+        "predictor": args.predictor + (" +think" if args.think and args.predictor == "agent" else "")
+        + (" -guardrails" if args.no_guardrails and args.predictor == "agent" else ""),
         "model": args.model if args.predictor != "majority" else None,
         "cases": len(rows),
         "scenarios": len({r["scenario"] for r in rows}),
@@ -96,6 +99,11 @@ def main() -> int:
     if args.predictor == "agent" and used:
         summary["tool_calls_per_case"] = round(sum(u["tool_calls"] for u in used) / len(used), 1)
         summary["tool_use"] = dict(Counter(t for u in used for t in u["tools_used"]).most_common())
+        own = [(r["expected"], r["usage"].get("model_category", r["predicted"])) if "usage" in r
+               else (r["expected"], r["predicted"]) for r in rows]
+        summary["model_only_accuracy"] = round(metrics.accuracy(own), 3)
+        summary["guardrails_fired"] = {r["case_id"]: r["usage"]["guardrails"] for r in rows
+                                       if r.get("usage", {}).get("guardrails")}
 
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{name}.json").write_text(json.dumps({"summary": summary, "rows": rows}, indent=2) + "\n")
@@ -110,6 +118,8 @@ def main() -> int:
         md.append(f"- Per case: {summary['seconds_per_case']} s, {summary['prompt_tokens_per_case']} prompt tokens")
     if "tool_calls_per_case" in summary:
         md.append(f"- Tool calls per case: {summary['tool_calls_per_case']}; used: {summary['tool_use']}")
+        md.append(f"- Model alone, before guardrails: {summary['model_only_accuracy']:.0%}; "
+                  f"guardrails changed: {summary['guardrails_fired'] or 'none'}")
     md += ["", "| Category | Cases | Precision | Recall |", "| --- | --- | --- | --- |"]
     for c, s in summary["per_category"].items():
         md.append(f"| {c} | {s['support']} | {s['precision']:.0%} | {s['recall']:.0%} |")
