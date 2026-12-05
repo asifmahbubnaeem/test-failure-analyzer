@@ -1,0 +1,318 @@
+{
+  "summary": {
+    "predictor": "agent +memory(new)",
+    "model": "qwen3:8b",
+    "cases": 8,
+    "scenarios": 4,
+    "accuracy": 0.875,
+    "scenario_weighted_accuracy": 0.875,
+    "consistent_scenarios": [
+      3,
+      4
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 0,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "test_bug": {
+        "support": 8,
+        "precision": 1.0,
+        "recall": 0.875
+      }
+    },
+    "seconds_total": 7649.4,
+    "seconds_per_case": 956.1,
+    "prompt_tokens_per_case": 15168,
+    "memory_threshold": 0.6,
+    "tool_calls_per_case": 5.0,
+    "no_tool_calls": 0,
+    "tool_use": {
+      "search_logs": 15,
+      "read_source": 13,
+      "get_test_source": 8,
+      "get_rerun_result": 3,
+      "get_diff": 1
+    },
+    "model_only_accuracy": 0.875,
+    "memory_shown": {},
+    "guardrails_fired": {}
+  },
+  "rows": [
+    {
+      "case_id": "case-0009",
+      "scenario": "tb-checkout-locator",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test code is using an incorrect locator for the checkout button, leading to a timeout.",
+        "evidence": [
+          "playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.",
+          "CHECKOUT_BUTTON = \"[data-test='checkout-button']\"",
+          "The tests are failing with TimeoutError due to a mismatch in the locator for the checkout button."
+        ]
+      },
+      "usage": {
+        "seconds": 1084.02,
+        "prompt_tokens": 17353,
+        "output_tokens": 348,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "search_logs",
+          "get_rerun_result"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0010",
+      "scenario": "tb-checkout-locator",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is using an incorrect locator for the checkout button, leading to a timeout when attempting to click it.",
+        "evidence": [
+          "playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.",
+          "CHECKOUT_BUTTON = \"[data-test='checkout-button']\"",
+          "The tests are failing with TimeoutError due to a mismatch in the locator for the checkout button."
+        ]
+      },
+      "usage": {
+        "seconds": 936.5500000000001,
+        "prompt_tokens": 15831,
+        "output_tokens": 333,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "search_logs",
+          "get_rerun_result"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0011",
+      "scenario": "tb-confirmation-text",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is using the wrong expected value for the confirmation header text.",
+        "evidence": [
+          "assert \"ORDER PLACED\" in complete.get_confirmation_header_text().upper()",
+          "The test is asserting that the confirmation header contains 'ORDER PLACED', but the actual text is 'THANK YOU FOR YOUR ORDER!'.",
+          "No lines in the app log contain 'ORDER PLACED'."
+        ]
+      },
+      "usage": {
+        "seconds": 756.98,
+        "prompt_tokens": 13452,
+        "output_tokens": 333,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0012",
+      "scenario": "tb-confirmation-text",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is asserting for 'ORDER PLACED' in the confirmation header, but the actual text is 'THANK YOU FOR YOUR ORDER!' indicating a mismatch in the expected value.",
+        "evidence": [
+          "assert 'ORDER PLACED' in 'THANK YOU FOR YOUR ORDER!'",
+          "The test is looking for a substring that does not match the actual content.",
+          "The test should be updated to check for 'THANK YOU' instead of 'ORDER PLACED'."
+        ]
+      },
+      "usage": {
+        "seconds": 735.99,
+        "prompt_tokens": 11087,
+        "output_tokens": 350,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0013",
+      "scenario": "tb-sort-direction",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test expected a 'za' sort order but used the wrong assertion that did not match the expected sorted order.",
+        "evidence": [
+          "AssertionError: Expected sorted=['Canvas Tote Bag', 'Desk Lamp', 'Mechanical Keyboard', 'Notebook Set', 'Trail Water Bottle', 'Wireless Mouse'], got=['Wireless Mouse', 'Trail Water Bottle', 'N",
+          "assert_sorted(names)",
+          "# test_catalog.py:35",
+          "The test expected a 'za' sort order but used the wrong assertion that did not match the expected sorted order."
+        ]
+      },
+      "usage": {
+        "seconds": 816.13,
+        "prompt_tokens": 14352,
+        "output_tokens": 308,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs",
+          "get_diff",
+          "get_rerun_result"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0014",
+      "scenario": "tb-sort-direction",
+      "expected": "test_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application is not sorting products correctly in the 'ZA' (Z to A) order.",
+        "evidence": [
+          "AssertionError: Expected sorted=['Canvas Tote Bag', 'Desk Lamp', 'Mechanical Keyboard', 'Notebook Set', 'Trail Water Bottle', 'Wireless Mouse'], got=['Wireless Mouse', 'Trail Water Bottle', 'Notebook Set', 'Mechanical Keyboard', 'Desk Lamp', 'Canvas Tote Bag']",
+          "assert_sorted(names): expected sorted list in reverse order but got ascending order",
+          "The test failure is consistent across reruns, indicating a persistent issue with the application's sorting functionality."
+        ]
+      },
+      "usage": {
+        "seconds": 777.97,
+        "prompt_tokens": 12703,
+        "output_tokens": 451,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0015",
+      "scenario": "tb-password-typo",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test data for the standard_user password is incorrect, leading to login failure and subsequent test assertion failure.",
+        "evidence": [
+          "The password for the standard_user is incorrectly set to 'lab_pasword' (missing 's')",
+          "Lab accounts: standard_user, locked_out_user (password: lab_password)",
+          "AssertionError: Page URL expected to be 're.compile('^http://127\\.0\\.0\\.1:8000/inventory\\.html$')"
+        ]
+      },
+      "usage": {
+        "seconds": 1015.5300000000001,
+        "prompt_tokens": 15286,
+        "output_tokens": 323,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0016",
+      "scenario": "tb-password-typo",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is failing due to incorrect expected values or locators, particularly in the login test where the URL is not matching the expected pattern.",
+        "evidence": [
+          "AssertionError: Page URL expected to be 're.compile('^http://127\\.0\\.0\\.1:8000/inventory\\.html$')",
+          "playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.",
+          "assert 0 > 0"
+        ]
+      },
+      "usage": {
+        "seconds": 1525.8,
+        "prompt_tokens": 21284,
+        "output_tokens": 315,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    }
+  ]
+}
