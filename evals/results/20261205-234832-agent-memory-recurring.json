@@ -1,0 +1,516 @@
+{
+  "summary": {
+    "predictor": "agent +memory(recurring)",
+    "model": "qwen3:8b",
+    "cases": 12,
+    "scenarios": 6,
+    "accuracy": 1.0,
+    "scenario_weighted_accuracy": 1.0,
+    "consistent_scenarios": [
+      6,
+      6
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "test_bug": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "flaky": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "environment": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "seconds_total": 9430.0,
+    "seconds_per_case": 785.8,
+    "prompt_tokens_per_case": 9346,
+    "memory_threshold": 0.6,
+    "tool_calls_per_case": 2.9,
+    "no_tool_calls": 5,
+    "tool_use": {
+      "search_logs": 14,
+      "read_source": 12,
+      "get_test_source": 7,
+      "get_rerun_result": 2
+    },
+    "model_only_accuracy": 1.0,
+    "memory_shown": {
+      "case-0013": [
+        [
+          "hist-0007",
+          0.917
+        ]
+      ],
+      "case-0014": [
+        [
+          "hist-0007",
+          0.917
+        ]
+      ],
+      "case-0015": [
+        [
+          "hist-0008",
+          0.933
+        ]
+      ],
+      "case-0016": [
+        [
+          "hist-0008",
+          0.933
+        ]
+      ],
+      "case-0021": [
+        [
+          "hist-0011",
+          0.938
+        ]
+      ],
+      "case-0022": [
+        [
+          "hist-0011",
+          0.938
+        ]
+      ],
+      "case-0023": [
+        [
+          "hist-0012",
+          0.938
+        ]
+      ],
+      "case-0024": [
+        [
+          "hist-0012",
+          0.938
+        ]
+      ]
+    },
+    "guardrails_fired": {}
+  },
+  "rows": [
+    {
+      "case_id": "case-0013",
+      "scenario": "tb-sort-direction",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is asserting the wrong sorting order, expecting ascending instead of descending.",
+        "evidence": [
+          "AssertionError: Expected sorted=['Canvas Tote Bag', 'Desk Lamp', 'Mechanical Keyboard', 'Notebook Set', 'Trail Water Bottle', 'Wireless Mouse'], got=['Wireless Mouse', 'Trail Water Bottle', 'Notebook Set', 'Mechanical Keyboard', 'Desk Lamp', 'Canvas Tote Bag']",
+          "Similar past failures: resolved as test_bug: Z-to-A sort test asserts ascending order instead of descending",
+          "The test 'test_sort_by_name_za' is expecting a descending (Z-to-A) sort, but the assertion is checking for ascending order."
+        ]
+      },
+      "usage": {
+        "seconds": 576.3,
+        "prompt_tokens": 3398,
+        "output_tokens": 255,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0007",
+            0.917
+          ]
+        ],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0014",
+      "scenario": "tb-sort-direction",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is asserting ascending order instead of descending order for the 'za' sort.",
+        "evidence": [
+          "The test 'test_sort_by_name_za' is failing because the 'assert_sorted' function is expecting a sorted list in ascending order, but the test is sorting in descending order ('za').",
+          "Similar past failures show that the test asserts ascending order instead of descending order.",
+          "The test code uses 'assert_sorted(names)' which expects ascending order, but the 'za' sort should produce descending order."
+        ]
+      },
+      "usage": {
+        "seconds": 730.8599999999999,
+        "prompt_tokens": 13048,
+        "output_tokens": 364,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "read_source",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0007",
+            0.917
+          ]
+        ],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0015",
+      "scenario": "tb-password-typo",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test data for 'standard_user' has a typo in the password ('lab_pasword' instead of 'lab_password'), causing login failures.",
+        "evidence": [
+          "Test data has password 'lab_pasword' (typo) for standard_user, so every login fails",
+          "AssertionError: Page URL expected to be 're.compile('^http://127\\.0\\.0\\.1:8000/inventory\\.html$')'",
+          "TimeoutError: Page.click: Timeout 30000ms exceeded."
+        ]
+      },
+      "usage": {
+        "seconds": 798.44,
+        "prompt_tokens": 4483,
+        "output_tokens": 229,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0008",
+            0.933
+          ]
+        ],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0016",
+      "scenario": "tb-password-typo",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test data for the 'standard_user' has a typo in the password ('lab_pasword' instead of 'lab_password'), causing login failures.",
+        "evidence": [
+          "Test data has password 'lab_pasword' (typo) for standard_user, so every login fails",
+          "AssertionError: Page URL expected to be 're.compile('^http://127\\.0\\.0\\.1:8000/inventory\\.html$')",
+          "IndexError: list index out of range"
+        ]
+      },
+      "usage": {
+        "seconds": 780.66,
+        "prompt_tokens": 4416,
+        "output_tokens": 224,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0008",
+            0.933
+          ]
+        ],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0017",
+      "scenario": "fl-cart-api-500",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.9,
+        "root_cause": "The test failure is intermittent and resolved on rerun, indicating a flaky issue such as timing or race conditions.",
+        "evidence": [
+          "0 of 2 failed tests failed again on rerun; 2 passed.",
+          "1x E           playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.",
+          "Some or all failed tests passed when rerun, or the same requests sometimes succeed and sometimes fail"
+        ]
+      },
+      "usage": {
+        "seconds": 807.75,
+        "prompt_tokens": 14278,
+        "output_tokens": 282,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs",
+          "search_logs",
+          "get_rerun_result"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "flaky",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0018",
+      "scenario": "fl-cart-api-500",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.9,
+        "root_cause": "The test failure is intermittent and likely due to timing issues or race conditions during the click action on the remove button.",
+        "evidence": [
+          "1x E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.",
+          "1x FAILED tests/test_suites/test_cart.py::test_remove_item_updates_cart[chromium] - playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.",
+          "The test passed on rerun."
+        ]
+      },
+      "usage": {
+        "seconds": 893.3700000000001,
+        "prompt_tokens": 13533,
+        "output_tokens": 490,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "flaky",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0019",
+      "scenario": "fl-slow-inventory",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.8,
+        "root_cause": "Intermittent timeout errors due to potential race conditions or timing issues in the test execution.",
+        "evidence": [
+          "2 of 4 failed tests failed again on rerun; 2 passed.",
+          "TimeoutError: Page.click: Timeout 30000ms exceeded.",
+          "The failure repeats on rerun and no relevant change explains it."
+        ]
+      },
+      "usage": {
+        "seconds": 822.3299999999999,
+        "prompt_tokens": 14251,
+        "output_tokens": 260,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "get_rerun_result",
+          "get_test_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "flaky",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0020",
+      "scenario": "fl-slow-inventory",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.8,
+        "root_cause": "Intermittent timeout errors during click actions, likely due to timing issues or race conditions.",
+        "evidence": [
+          "4x E           playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.",
+          "Some or all failed tests passed when rerun",
+          "The same requests sometimes succeed and sometimes fail"
+        ]
+      },
+      "usage": {
+        "seconds": 1033.69,
+        "prompt_tokens": 16017,
+        "output_tokens": 249,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "flaky",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0021",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The TAX_RATE is not configured, causing the checkout overview page to crash with KeyError.",
+        "evidence": [
+          "6x KeyError: 'TAX_RATE'",
+          "GET /checkout-step-two.html: 6 of 6 calls failed with a server error",
+          "Similar past failures: resolved as environment: TAX_RATE is not configured"
+        ]
+      },
+      "usage": {
+        "seconds": 787.5,
+        "prompt_tokens": 14766,
+        "output_tokens": 273,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0011",
+            0.938
+          ]
+        ],
+        "model_category": "environment",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0022",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The TAX_RATE environment variable is missing, causing the application to crash with KeyError and leading to server errors on the checkout-step-two.html endpoint.",
+        "evidence": [
+          "6x KeyError: b'TAX_RATE'",
+          "6x KeyError: 'TAX_RATE'",
+          "GET /checkout-step-two.html: 6 of 6 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 552.54,
+        "prompt_tokens": 4975,
+        "output_tokens": 228,
+        "steps": 2,
+        "tool_calls": 1,
+        "tools_used": [
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0011",
+            0.938
+          ]
+        ],
+        "model_category": "environment",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0023",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The application cannot connect to the Postgres database, leading to server errors and test failures.",
+        "evidence": [
+          "Exceptions: 29x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "GET /inventory.html: 29 of 29 calls failed with a server error",
+          "GET /healthz: 1 of 1 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 843.1500000000001,
+        "prompt_tokens": 4543,
+        "output_tokens": 305,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0012",
+            0.938
+          ]
+        ],
+        "model_category": "environment",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0024",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The application cannot connect to the Postgres database due to a misconfiguration in the Docker Compose setup.",
+        "evidence": [
+          "Exceptions: 29x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "Similarity 0.94: resolved as environment: The shop cannot reach its Postgres database, so every page after login fails",
+          "GET /inventory.html: 29 of 29 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 803.0799999999999,
+        "prompt_tokens": 4440,
+        "output_tokens": 284,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0012",
+            0.938
+          ]
+        ],
+        "model_category": "environment",
+        "guardrails": []
+      }
+    }
+  ]
+}
