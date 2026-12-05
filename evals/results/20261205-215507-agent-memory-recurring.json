@@ -1,0 +1,508 @@
+{
+  "summary": {
+    "predictor": "agent +memory(recurring)",
+    "model": "qwen3:8b",
+    "cases": 12,
+    "scenarios": 6,
+    "accuracy": 1.0,
+    "scenario_weighted_accuracy": 1.0,
+    "consistent_scenarios": [
+      6,
+      6
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 8,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "test_bug": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "seconds_total": 6589.7,
+    "seconds_per_case": 549.1,
+    "prompt_tokens_per_case": 3294,
+    "memory_threshold": 0.6,
+    "tool_calls_per_case": 0.0,
+    "no_tool_calls": 12,
+    "tool_use": {},
+    "model_only_accuracy": 1.0,
+    "memory_shown": {
+      "case-0001": [
+        [
+          "hist-0001",
+          0.917
+        ]
+      ],
+      "case-0002": [
+        [
+          "hist-0001",
+          0.917
+        ]
+      ],
+      "case-0003": [
+        [
+          "hist-0002",
+          0.917
+        ]
+      ],
+      "case-0004": [
+        [
+          "hist-0002",
+          0.917
+        ]
+      ],
+      "case-0005": [
+        [
+          "hist-0003",
+          0.917
+        ]
+      ],
+      "case-0006": [
+        [
+          "hist-0003",
+          0.917
+        ]
+      ],
+      "case-0007": [
+        [
+          "hist-0004",
+          0.933
+        ]
+      ],
+      "case-0008": [
+        [
+          "hist-0004",
+          0.933
+        ]
+      ],
+      "case-0009": [
+        [
+          "hist-0005",
+          0.933
+        ]
+      ],
+      "case-0010": [
+        [
+          "hist-0005",
+          0.933
+        ]
+      ],
+      "case-0011": [
+        [
+          "hist-0006",
+          0.917
+        ]
+      ],
+      "case-0012": [
+        [
+          "hist-0006",
+          0.917
+        ]
+      ]
+    },
+    "guardrails_fired": {}
+  },
+  "rows": [
+    {
+      "case_id": "case-0001",
+      "scenario": "pb-sort-price",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application sorts products by the displayed price text instead of the numerical value, leading to incorrect sorting order.",
+        "evidence": [
+          "Similar past failures, already resolved as product_bug: shop.js sorts by the displayed price text instead of the number, so $9.99 sorts after $79.00",
+          "In common with this run: failing tests: test_catalog::test_sort_by_price_high_low, test_catalog::test_sort_by_price_low_high",
+          "error messages: AssertionError: Expected sorted=[<n>, <n>, <n>, <n>, <n>, <n>], got=[<n>, <n>, <n>, <n>, <n>, <n>]"
+        ]
+      },
+      "usage": {
+        "seconds": 663.6,
+        "prompt_tokens": 3771,
+        "output_tokens": 224,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0001",
+            0.917
+          ]
+        ],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0002",
+      "scenario": "pb-sort-price",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application is sorting products based on the displayed price text instead of the numerical value.",
+        "evidence": [
+          "shop.js sorts by the displayed price text instead of the number, so $9.99 sorts after $79.00",
+          "The same tests failed again on rerun, indicating the issue is consistent",
+          "The test failures show incorrect sorted order, with $9.99 appearing after $79.00 in low-to-high sorting"
+        ]
+      },
+      "usage": {
+        "seconds": 574.9300000000001,
+        "prompt_tokens": 3432,
+        "output_tokens": 216,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0001",
+            0.917
+          ]
+        ],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0003",
+      "scenario": "pb-tax-rounding",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application's totals() function rounds tax down but rounds the total separately, leading to a mismatch where item total + tax != total.",
+        "evidence": [
+          "totals() rounds tax down but rounds the total separately, so item total + tax != total",
+          "AssertionError: Total mismatch. Item(50.49) + Tax(4.03) != Total(54.53)",
+          "The failure repeats on rerun and the application behaves wrongly, often because of a change to app code"
+        ]
+      },
+      "usage": {
+        "seconds": 562.76,
+        "prompt_tokens": 3391,
+        "output_tokens": 205,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0002",
+            0.917
+          ]
+        ],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0004",
+      "scenario": "pb-tax-rounding",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The totals() function rounds tax down but rounds the total separately, leading to a mismatch between the calculated total and the displayed total.",
+        "evidence": [
+          "The test failure is due to a product bug in the `totals()` function.",
+          "The function rounds tax down using `ROUND_DOWN` but rounds the total separately using `ROUND_HALF_UP`.",
+          "This causes the assertion in the test to fail, as the sum of item total and tax does not match the displayed total."
+        ]
+      },
+      "usage": {
+        "seconds": 568.12,
+        "prompt_tokens": 3359,
+        "output_tokens": 232,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0002",
+            0.917
+          ]
+        ],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0005",
+      "scenario": "pb-cart-remove",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The `remove_from_cart` function is using `name` instead of `slug` to find the product, causing the DELETE query to match nothing.",
+        "evidence": [
+          "In common with this run: failing tests: test_cart::test_remove_item_updates_cart",
+          "error messages: AssertionError: assert 'Canvas Tote Bag' not in ['Canvas Tote Bag', 'Desk Lamp']",
+          "Similarity 0.92: resolved as product_bug: remove_from_cart looks the product up by name instead of slug, so the DELETE matches nothing"
+        ]
+      },
+      "usage": {
+        "seconds": 578.25,
+        "prompt_tokens": 3383,
+        "output_tokens": 242,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0003",
+            0.917
+          ]
+        ],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0006",
+      "scenario": "pb-cart-remove",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 1.0,
+        "root_cause": "The `remove_from_cart` function is using `name` instead of `slug` to find the product, causing the DELETE query to match nothing.",
+        "evidence": [
+          "In common with this run: failing tests: test_cart::test_remove_item_updates_cart",
+          "error messages: AssertionError: assert 'Canvas Tote Bag' not in ['Canvas Tote Bag', 'Desk Lamp']",
+          "Similarity 0.92: resolved as product_bug: remove_from_cart looks the product up by name instead of slug, so the DELETE matches nothing"
+        ]
+      },
+      "usage": {
+        "seconds": 498.64,
+        "prompt_tokens": 2959,
+        "output_tokens": 241,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0003",
+            0.917
+          ]
+        ],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0007",
+      "scenario": "pb-checkout-validation",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application's checkout validation incorrectly checks for `None` instead of empty strings, allowing empty fields without error messages.",
+        "evidence": [
+          "Checkout validation checks for None instead of empty strings, so empty fields are accepted",
+          "The test expects an error message when fields are empty, but the application does not trigger the error",
+          "The failure repeats on rerun and the application log shows no setup problems"
+        ]
+      },
+      "usage": {
+        "seconds": 495.1,
+        "prompt_tokens": 3016,
+        "output_tokens": 224,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0004",
+            0.933
+          ]
+        ],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0008",
+      "scenario": "pb-checkout-validation",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "Checkout validation checks for None instead of empty strings, so empty fields are accepted.",
+        "evidence": [
+          "Checkout validation checks for None instead of empty strings, so empty fields are accepted",
+          "test_checkout_blocked_when_required_fields_missing[chromium]: TimeoutError: Page.wait_for_selector: Timeout 10000ms exceeded.",
+          "The same failure occurred in a similar past run and was resolved as product_bug."
+        ]
+      },
+      "usage": {
+        "seconds": 459.2,
+        "prompt_tokens": 2911,
+        "output_tokens": 190,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0004",
+            0.933
+          ]
+        ],
+        "model_category": "product_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0009",
+      "scenario": "tb-checkout-locator",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The tests are failing due to an incorrect locator in the CartPage class for the checkout button.",
+        "evidence": [
+          "CartPage uses locator [data-test='checkout-button'], but the button is [data-test='checkout']",
+          "error messages: TimeoutError: Page.click: Timeout <n> exceeded",
+          "similar past failures: resolved as test_bug: CartPage uses locator [data-test='checkout-button'], but the button is [data-test='checkout']"
+        ]
+      },
+      "usage": {
+        "seconds": 646.12,
+        "prompt_tokens": 3862,
+        "output_tokens": 210,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0005",
+            0.933
+          ]
+        ],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0010",
+      "scenario": "tb-checkout-locator",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is failing due to an incorrect locator in the CartPage class for the checkout button.",
+        "evidence": [
+          "CartPage uses locator [data-test='checkout-button'], but the button is [data-test='checkout']",
+          "TimeoutError: Page.click: Timeout 30000ms exceeded.",
+          "The same issue was seen in a similar past failure and was resolved as a test_bug"
+        ]
+      },
+      "usage": {
+        "seconds": 576.0899999999999,
+        "prompt_tokens": 3462,
+        "output_tokens": 223,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0005",
+            0.933
+          ]
+        ],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0011",
+      "scenario": "tb-confirmation-text",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is asserting the wrong expected value, expecting 'ORDER PLACED' but the actual text is 'THANK YOU FOR YOUR ORDER!'.",
+        "evidence": [
+          "assert 'ORDER PLACED' in 'THANK YOU FOR YOUR ORDER!'",
+          "Test expects 'ORDER PLACED' but the page correctly says 'Thank you for your order!'",
+          "The failure repeats on rerun and the test's own code is wrong (wrong expected value)"
+        ]
+      },
+      "usage": {
+        "seconds": 488.5,
+        "prompt_tokens": 3026,
+        "output_tokens": 215,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0006",
+            0.917
+          ]
+        ],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0012",
+      "scenario": "tb-confirmation-text",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is asserting against the wrong expected value, as the actual text on the page is 'THANK YOU FOR YOUR ORDER!' instead of 'ORDER PLACED'.",
+        "evidence": [
+          "assert 'ORDER PLACED' in 'THANK YOU FOR YOUR ORDER!'",
+          "Test expects 'ORDER PLACED' but the page correctly says 'Thank you for your order!'",
+          "The failure is consistent across reruns, indicating a test code issue."
+        ]
+      },
+      "usage": {
+        "seconds": 478.09000000000003,
+        "prompt_tokens": 2959,
+        "output_tokens": 215,
+        "steps": 1,
+        "tool_calls": 0,
+        "tools_used": [],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0006",
+            0.917
+          ]
+        ],
+        "model_category": "test_bug",
+        "guardrails": []
+      }
+    }
+  ]
+}
