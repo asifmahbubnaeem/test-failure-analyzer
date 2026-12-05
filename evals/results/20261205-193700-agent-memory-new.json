@@ -1,0 +1,323 @@
+{
+  "summary": {
+    "predictor": "agent +memory(new)",
+    "model": "qwen3:8b",
+    "cases": 8,
+    "scenarios": 4,
+    "accuracy": 1.0,
+    "scenario_weighted_accuracy": 1.0,
+    "consistent_scenarios": [
+      4,
+      4
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "flaky": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "environment": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "seconds_total": 7924.7,
+    "seconds_per_case": 990.5,
+    "prompt_tokens_per_case": 15926,
+    "memory_threshold": 0.6,
+    "tool_calls_per_case": 5.8,
+    "no_tool_calls": 0,
+    "tool_use": {
+      "search_logs": 24,
+      "read_source": 12,
+      "get_test_source": 7,
+      "get_rerun_result": 2,
+      "get_app_log_summary": 1
+    },
+    "model_only_accuracy": 1.0,
+    "memory_shown": {},
+    "guardrails_fired": {}
+  },
+  "rows": [
+    {
+      "case_id": "case-0017",
+      "scenario": "fl-cart-api-500",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.9,
+        "root_cause": "The test failure is intermittent and resolved on rerun, indicating a flaky issue such as timing or race conditions.",
+        "evidence": [
+          "0 of 2 failed tests failed again on rerun; 2 passed.",
+          "1x E           playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.",
+          "Some or all failed tests passed when rerun, or the same requests sometimes succeed and sometimes fail"
+        ]
+      },
+      "usage": {
+        "seconds": 830.19,
+        "prompt_tokens": 14278,
+        "output_tokens": 282,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs",
+          "search_logs",
+          "get_rerun_result"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "flaky",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0018",
+      "scenario": "fl-cart-api-500",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.9,
+        "root_cause": "The test failure is intermittent and likely due to timing issues or race conditions during the click action on the remove button.",
+        "evidence": [
+          "1x E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.",
+          "1x FAILED tests/test_suites/test_cart.py::test_remove_item_updates_cart[chromium] - playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.",
+          "The test passed on rerun."
+        ]
+      },
+      "usage": {
+        "seconds": 892.64,
+        "prompt_tokens": 13533,
+        "output_tokens": 490,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "flaky",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0019",
+      "scenario": "fl-slow-inventory",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.8,
+        "root_cause": "Intermittent timeout errors due to potential race conditions or timing issues in the test execution.",
+        "evidence": [
+          "2 of 4 failed tests failed again on rerun; 2 passed.",
+          "TimeoutError: Page.click: Timeout 30000ms exceeded.",
+          "The failure repeats on rerun and no relevant change explains it."
+        ]
+      },
+      "usage": {
+        "seconds": 843.4799999999999,
+        "prompt_tokens": 14251,
+        "output_tokens": 260,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "get_rerun_result",
+          "get_test_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "flaky",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0020",
+      "scenario": "fl-slow-inventory",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.8,
+        "root_cause": "Intermittent timeout errors during click actions, likely due to timing issues or race conditions.",
+        "evidence": [
+          "4x E           playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.",
+          "Some or all failed tests passed when rerun",
+          "The same requests sometimes succeed and sometimes fail"
+        ]
+      },
+      "usage": {
+        "seconds": 1021.56,
+        "prompt_tokens": 16017,
+        "output_tokens": 249,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "flaky",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0021",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The server is failing to handle requests to '/checkout-step-two.html' due to a KeyError related to 'TAX_RATE'.",
+        "evidence": [
+          "GET /checkout-step-two.html: 6 of 6 calls failed with a server error",
+          "6x KeyError: b'TAX_RATE'",
+          "6x KeyError: 'TAX_RATE'"
+        ]
+      },
+      "usage": {
+        "seconds": 720.88,
+        "prompt_tokens": 13793,
+        "output_tokens": 277,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "environment",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0022",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The server is failing to handle requests to '/checkout-step-two.html' due to a missing 'TAX_RATE' environment variable, causing timeouts in the test execution.",
+        "evidence": [
+          "6x KeyError: 'TAX_RATE'",
+          "GET /checkout-step-two.html: 6 of 6 calls failed with a server error",
+          "6x KeyError: b'TAX_RATE'"
+        ]
+      },
+      "usage": {
+        "seconds": 1002.0,
+        "prompt_tokens": 15371,
+        "output_tokens": 309,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "search_logs",
+          "read_source",
+          "read_source",
+          "search_logs",
+          "get_test_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "environment",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0023",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The database is unreachable, causing application errors and test failures.",
+        "evidence": [
+          "29x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "29x INFO: <client> - \"GET /inventory.html HTTP/1.1\" 500 Internal Server Error",
+          "1x database not ready (attempt 1): connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused"
+        ]
+      },
+      "usage": {
+        "seconds": 1299.57,
+        "prompt_tokens": 20018,
+        "output_tokens": 337,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "search_logs",
+          "search_logs",
+          "search_logs",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "environment",
+        "guardrails": []
+      }
+    },
+    {
+      "case_id": "case-0024",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The PostgreSQL database is unreachable, causing the application to fail to start and leading to server errors.",
+        "evidence": [
+          "29x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "GET /inventory.html: 29 of 29 calls failed with a server error",
+          "database not ready (attempt 1): connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused"
+        ]
+      },
+      "usage": {
+        "seconds": 1313.95,
+        "prompt_tokens": 20147,
+        "output_tokens": 321,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "get_app_log_summary",
+          "search_logs",
+          "search_logs",
+          "search_logs",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "model_category": "environment",
+        "guardrails": []
+      }
+    }
+  ]
+}
