@@ -4,10 +4,17 @@ An AI agent that reads a failed CI run and says **why** it failed: a bug in the 
 the test, a flaky test, a broken environment, or a CI infrastructure problem. Every version is
 scored against labelled failures before it ships.
 
-**Status: week 2 of 6.** A hand-written agent loop in which qwen3:8b investigates with read-only
+**Status: week 3 of 6.** A hand-written agent loop in which qwen3:8b investigates with read-only
 tools (rerun results, the run's diff, test and app source, log search), then gives one validated
-verdict, which a deterministic guardrail checks. On 24 labelled failures it scores **75%**, against
-50% for a one-prompt baseline on the same model.
+verdict, which a deterministic guardrail checks. Since week 3 it also remembers resolved past
+failures. On 24 labelled failures:
+
+| | Accuracy |
+| --- | --- |
+| One-prompt baseline | 50% |
+| Agent (week 2) | 75% |
+| Agent with memory, failure not seen before | 83% |
+| Agent with memory, failure seen before | 100% |
 
 ## How it is measured
 
@@ -32,7 +39,7 @@ Playwright timeout.
 Two scores are reported: plain accuracy, and accuracy with each scenario counted once (so
 repeated identical failures don't inflate the number).
 
-## Results
+## Results, week 2: the agent
 
 All on a CPU-only laptop, qwen3:8b through Ollama, temperature 0.
 
@@ -70,8 +77,66 @@ What the numbers say:
 The early agent versions scored 0 of 4 and then 2 of 4 on a four-case smoke set; their runs and
 traces are kept in `evals/results/` to show what each fix changed.
 
+## Results, week 3: memory of past failures
+
+The agent now gets a memory: resolved failures, each stored as a **signature** (failing tests,
+normalised error messages, awaited locators, rerun outcome, server-error pattern, app exceptions,
+changed files, all built by code) and a **resolution** (category and root cause). When a new
+failure arrives, the closest past failures above a similarity of 0.6 are put in the agent's first
+message, with what they have in common. A `search_history` tool lets it look further.
+
+**Keeping it honest.** History is a separate set of 12 lab runs, one per scenario, never scored;
+no eval case is ever added to it. Two modes are scored:
+
+- **recurring:** every eval case has a matching past failure, as when a failure comes back;
+- **new failure:** the case's own scenario is hidden, so only unrelated past failures can match.
+
+**Retrieval first, without the model** (`evals/retrieval_eval.py`, seconds to run):
+
+| Retriever | True match first | In top 3 | True matches shown with no wrong one |
+| --- | --- | --- | --- |
+| **Keyword, per-part similarity** | **96%** | **100%** | **21 of 24** |
+| Embeddings (nomic-embed-text) | 83% | 92% | 18 of 24 |
+| Hybrid (mean of both) | 96% | 100% | 20 of 24 |
+
+Embeddings lost: every signature has the same layout, so to an embedding model all failures look
+alike (every score between 0.83 and 0.97). Exact parts such as test names, locators and server
+error patterns separate failures better than "similar meaning". Comparing each part of the
+signature on its own mattered too: scored as one bag of features, a password typo and a database
+outage, each breaking about 15 tests, looked 77% alike; part by part, the worst wrong match fell to 50%.
+
+**The agent, all 24 cases in each mode:**
+
+| | Week 2 agent | Memory, new failure | Memory, recurring |
+| --- | --- | --- | --- |
+| Accuracy | 75% | 83% | **100%** |
+| Model alone, before the guardrail | 62% | 83% | 100% |
+| Both runs of a scenario agree | 9 of 12 | 10 of 12 | **12 of 12** |
+| Time per case | 924 s | 967 s | 668 s |
+| Prompt tokens per case | ~14,000 | ~15,000 | ~6,300 |
+| Cases shown a past match | – | 0 of 24 | 20 of 24 |
+
+What the numbers say:
+
+- **For a failure seen before, memory is a clear win:** every case right, both runs of every
+  scenario agree, at less than half the tokens.
+- **But the model copies instead of checking.** Of the 20 cases shown a match, 17 answered with no
+  tool call at all, despite the instruction that a past resolution is evidence to check, not an
+  answer to copy. A wrong past resolution would be copied just as confidently. Making it verify
+  before it copies is a week 4 guardrail.
+- **With nothing on record, it still investigates.** The flaky runs vary too much to match their
+  past run (they stay under the cut-off); the agent investigated each and labelled all four itself.
+- **One run is not a measurement.** In new-failure mode no match was ever shown, so the agent ran
+  almost exactly as in week 2: one extra tool it never called, one extra sentence in the final
+  prompt. Its own accuracy still moved from 62% to 83%. For a failure it has not seen, the honest
+  claim is roughly 75 to 85%; telling small changes apart needs several runs per version.
+- **Product bug vs test bug is still the weak spot.** Three of the four new-failure misses are
+  product bugs called test bugs, and in one the model's own root cause names the product bug.
+  A check that the category agrees with the stated root cause is the other week 4 guardrail.
+
 Full reports, including every answer and a step-by-step trace of each agent run, are in
-`evals/results/`.
+`evals/results/`. The week 3 runs were split into parts of 8 to 12 cases and merged with
+`evals/merge_results.py`; the merged reports end in `-merged.md`.
 
 ## Run it
 
@@ -85,6 +150,17 @@ python3 evals/run_eval.py --cases ../tfa-failure-lab/cases --predictor majority
 python3 evals/run_eval.py --cases ../tfa-failure-lab/cases --predictor baseline --model qwen3:8b
 python3 evals/run_eval.py --cases ../tfa-failure-lab/cases --predictor agent --model qwen3:8b
 # --no-guardrails: the model's answers only; --only case-0001,case-0002: a subset
+
+# with memory: --memory recurring, or new (the case's own scenario hidden)
+python3 evals/run_eval.py --cases ../tfa-failure-lab/cases --predictor agent \
+  --history ../tfa-failure-lab/history --memory recurring
+
+# retrieval alone, no model needed for keyword (embedding/hybrid need nomic-embed-text in Ollama)
+python3 evals/retrieval_eval.py --cases ../tfa-failure-lab/cases --history ../tfa-failure-lab/history \
+  --retrievers keyword,embedding,hybrid
+
+# a run split into parts (--only): merge them into one report
+python3 evals/merge_results.py evals/results/<part1>.json evals/results/<part2>.json
 
 python3 -m unittest discover -s tests -t .
 ```
@@ -100,4 +176,10 @@ python3 -m unittest discover -s tests -t .
 | `tfa/tools.py` | The agent's read-only tools, each with a size cap |
 | `tfa/agent.py` | The agent loop: step limit, tool budget, validated final verdict |
 | `tfa/guardrails.py` | Deterministic rules applied after the model answers; each records when it fired |
-| `evals/` | Runs a predictor over labelled cases and writes accuracy, per-category scores and a confusion matrix |
+| `tfa/signature.py` | A failure's signature, built by code, with run-to-run noise normalised away |
+| `tfa/history.py` | Resolved past failures: signature + resolution |
+| `tfa/retrieve.py` | Keyword (per-part similarity), embedding and hybrid retrievers |
+| `tfa/memory.py` | What the agent is shown: matches above the cut-off, and what they share with this run |
+| `evals/run_eval.py` | Runs a predictor over labelled cases: accuracy, consistency, per-category scores, confusion matrix |
+| `evals/retrieval_eval.py` | Scores retrievers without the model |
+| `evals/merge_results.py` | Merges a run split into parts |
