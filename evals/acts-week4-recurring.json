@@ -3,5 +3,6 @@
   "parts": {
     "recurring-1": "evals/results/20261206-135306-agent-memory-recurring.json",
     "recurring-2": "evals/results/20261206-165118-agent-memory-recurring.json"
-  }
+  },
+  "merged-recurring": "evals/results/20261206-135306-agent-memory-recurring-merged.json"
 }
