@@ -76,6 +76,14 @@ def report(rows: list[dict], label: str, model: str | None, memory_threshold: fl
                                    if r.get("usage", {}).get("memory_shown")}
         summary["guardrails_fired"] = {r["case_id"]: r["usage"]["guardrails"] for r in rows
                                        if r.get("usage", {}).get("guardrails")}
+        summary["verify_nudged"] = sum(bool(u.get("verify_nudged")) for u in used)
+        flagged = [r for r in rows if r.get("usage", {}).get("needs_review")]
+        wrong = [r for r in rows if r["expected"] != r["predicted"]]
+        summary["needs_review"] = {"flagged": len(flagged),
+                                   "flagged_and_wrong": sum(r["expected"] != r["predicted"] for r in flagged),
+                                   "wrong": len(wrong),
+                                   "wrong_and_flagged": sum(bool(r.get("usage", {}).get("needs_review")) for r in wrong),
+                                   "checked": sum("needs_review" in u for u in used)}
     md = [
         f"# {label}" + (f" ({model})" if model else ""),
         "",
@@ -95,6 +103,13 @@ def report(rows: list[dict], label: str, model: str | None, memory_threshold: fl
                       f"above {memory_threshold}")
         md.append(f"- Model alone, before guardrails: {summary['model_only_accuracy']:.0%}; "
                   f"guardrails changed: {summary['guardrails_fired'] or 'none'}")
+        if summary["verify_nudged"]:
+            md.append(f"- Told to check before copying a past match: {summary['verify_nudged']} cases")
+        nr = summary["needs_review"]
+        if nr["checked"]:
+            md.append(f"- Flagged for review (root cause disagrees with the verdict): {nr['flagged']} cases, "
+                      f"{nr['flagged_and_wrong']} of them wrong; {nr['wrong_and_flagged']} of {nr['wrong']} "
+                      "wrong verdicts were flagged")
     md += ["", "| Category | Cases | Precision | Recall |", "| --- | --- | --- | --- |"]
     for c, s in summary["per_category"].items():
         md.append(f"| {c} | {s['support']} | {s['precision']:.0%} | {s['recall']:.0%} |")

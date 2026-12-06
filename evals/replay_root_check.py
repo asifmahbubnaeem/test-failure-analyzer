@@ -3,11 +3,11 @@
 
     python3 evals/replay_root_check.py --cases ../tfa-failure-lab/cases evals/results/A.json [B.json ...]
 
-For each recorded verdict: take the model's own category and root cause, ask the root-cause
-question (one short call), apply the root-cause rule, then the rerun rule, and compare with the
-label. Reports accuracy before and after, and every case the check changed, right or wrong.
-One call per case: minutes, not hours. It measures the check alone; a full run also measures how
-the other week 4 change (verify before copying) alters what the agent does.
+For each recorded verdict: ask which category its root cause alone describes (one short call),
+and flag it for review when that disagrees on product_bug vs test_bug. Reports how many flagged
+verdicts were wrong, how many wrong ones were flagged, and, for comparison, what using the answer
+as an override would have done (it was first built that way; this replay is why it is a flag).
+One call per case: minutes, not hours.
 """
 
 import argparse
@@ -19,7 +19,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from tfa import guardrails  # noqa: E402
-from tfa.case import load  # noqa: E402
 from tfa.llm import Ollama  # noqa: E402
 from tfa.schema import validate  # noqa: E402
 
@@ -27,7 +26,7 @@ from tfa.schema import validate  # noqa: E402
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("results", nargs="+", help="result .json files from run_eval.py or merge_results.py")
-    ap.add_argument("--cases", required=True)
+    ap.add_argument("--cases", help="unused; kept so earlier commands still work")
     ap.add_argument("--model", default="qwen3:8b")
     ap.add_argument("--ollama-url", default="http://localhost:11434")
     args = ap.parse_args()
@@ -42,30 +41,34 @@ def main() -> int:
         before = after = 0
         changed = []
         for r in rows:
-            own = validate({**r["verdict"], "category": r["usage"].get("model_category", r["predicted"])})
-            if own.root_cause not in cache:
-                cache[own.root_cause], _ = guardrails.root_cause_category(own, client)
-                print(f"  {r['case_id']}: root cause reads as {cache[own.root_cause]}", flush=True)
-            v, fired = guardrails.apply_root_cause(own, cache[own.root_cause])
-            v, _ = guardrails.apply(load(Path(args.cases) / r["case_id"]), v)
-            before += r["predicted"] == r["expected"]
-            after += v.category == r["expected"]
-            if fired:
-                changed.append((r, own, v))
+            final = validate(r["verdict"])
+            if final.root_cause not in cache:
+                cache[final.root_cause], _ = guardrails.root_cause_category(final, client)
+                print(f"  {r['case_id']}: root cause reads as {cache[final.root_cause]}", flush=True)
+            rc = cache[final.root_cause]
+            ok = r["predicted"] == r["expected"]
+            before += ok
+            flag = guardrails.needs_review(final, rc)
+            overridden = rc if flag else final.category
+            after += overridden == r["expected"]
+            if flag:
+                changed.append((r, final, rc, ok, overridden == r["expected"]))
         n = len(rows)
+        wrong = n - before
+        caught = sum(1 for *_, ok, _o in changed if not ok)
         md += [f"## {data['summary']['predictor']}: {Path(path).name}", "",
-               f"- Accuracy with the week 3 guardrails: {before}/{n} ({before / n:.0%})",
-               f"- With the root-cause check added: {after}/{n} ({after / n:.0%})", ""]
+               f"- Accuracy: {before}/{n} ({before / n:.0%})",
+               f"- Flagged for review: {len(changed)}; of those, wrong: {caught}; wrong verdicts flagged: "
+               f"{caught} of {wrong}",
+               f"- Had the flag overridden the verdict instead: {after}/{n} ({after / n:.0%})", ""]
         if changed:
-            md += ["| Case | Expected | Model said | Root cause reads as | Now | Effect |",
+            md += ["| Case | Expected | Verdict | Root cause reads as | Verdict right? | Override would be |",
                    "| --- | --- | --- | --- | --- | --- |"]
-            for r, own, v in changed:
-                effect = ("fixed" if v.category == r["expected"] else
-                          "broke" if r["predicted"] == r["expected"] else "still wrong")
-                md.append(f"| {r['case_id']} | {r['expected']} | {own.category} | {cache[own.root_cause]} "
-                          f"| {v.category} | {effect} |")
+            for r, final, rc, ok, o_ok in changed:
+                md.append(f"| {r['case_id']} | {r['expected']} | {final.category} | {rc} | {'yes' if ok else 'no'} "
+                          f"| {'right' if o_ok else 'wrong'} |")
         else:
-            md.append("The check changed no verdict.")
+            md.append("No verdict flagged.")
         md.append("")
     md.append(f"{len(cache)} root-cause questions in {time.time() - t0:.0f} s.")
     out = Path(__file__).resolve().parent / "results" / f"{time.strftime('%Y%m%d-%H%M%S')}-replay-root-check.md"

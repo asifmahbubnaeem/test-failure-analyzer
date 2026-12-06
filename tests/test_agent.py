@@ -151,16 +151,21 @@ class ToolTests(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
-    def test_root_cause_check_runs_before_the_rerun_rule(self):
-        # The model says test_bug, its root cause reads as product_bug: swapped.
+    def test_root_cause_disagreement_flags_but_keeps_the_verdict(self):
         model = ScriptedModel([call("finish")], FINAL, root="product_bug")
         verdict, usage = agent.investigate(load(V2 / "case-0101"), model)
-        self.assertEqual((verdict.category, usage["guardrails"], usage["root_cause_category"]),
-                         ("product_bug", ["root-cause"], "product_bug"))
+        self.assertEqual((verdict.category, usage["needs_review"], usage["root_cause_category"]),
+                         ("test_bug", True, "product_bug"))
         self.assertEqual(len(model.root_requests), 1)
-        # On a flaky run the rerun rule still has the last word.
-        verdict, usage = agent.investigate(load(V2 / "case-0102"), ScriptedModel([call("finish")], FINAL, root="product_bug"))
-        self.assertEqual((verdict.category, usage["guardrails"]), ("flaky", ["root-cause", "rerun-passed"]))
+        agreeing = ScriptedModel([call("finish")], FINAL, root="test_bug")
+        self.assertFalse(agent.investigate(load(V2 / "case-0101"), agreeing)[1]["needs_review"])
+
+    def test_the_check_reads_the_verdict_after_the_rerun_rule(self):
+        # Flaky run: the rerun rule makes it flaky, and flaky vs product_bug is not flagged.
+        model = ScriptedModel([call("finish")], FINAL, root="product_bug")
+        verdict, usage = agent.investigate(load(V2 / "case-0102"), model)
+        self.assertEqual((verdict.category, usage["guardrails"], usage["needs_review"]),
+                         ("flaky", ["rerun-passed"], False))
 
     def test_no_guardrails_means_no_root_check(self):
         model = ScriptedModel([call("finish")], FINAL, root="product_bug")

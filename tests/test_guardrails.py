@@ -38,18 +38,13 @@ class RootCauseTests(unittest.TestCase):
     TB = Verdict(category="test_bug", confidence=0.9, root_cause="the app checks for None, so no error shows",
                  evidence=["a", "b", "c"])
 
-    def test_product_and_test_bug_swap(self):
-        v, fired = guardrails.apply_root_cause(self.TB, "product_bug")
-        self.assertEqual((v.category, fired), ("product_bug", ["root-cause"]))
-        self.assertIn("guardrail: root-cause", v.evidence[0])
-        self.assertEqual(len(v.evidence), 3)
-        self.assertEqual(v.root_cause, self.TB.root_cause)
+    def test_product_vs_test_disagreement_is_flagged(self):
+        self.assertTrue(guardrails.needs_review(self.TB, "product_bug"))
 
-    def test_agreement_or_other_categories_change_nothing(self):
+    def test_agreement_or_other_categories_are_not_flagged(self):
         for cat in ("test_bug", "environment", "flaky", None):
-            self.assertEqual(guardrails.apply_root_cause(self.TB, cat), (self.TB, []), cat)
-        flaky = replace(self.TB, category="flaky")
-        self.assertEqual(guardrails.apply_root_cause(flaky, "environment"), (flaky, []))
+            self.assertFalse(guardrails.needs_review(self.TB, cat), cat)
+        self.assertFalse(guardrails.needs_review(replace(self.TB, category="flaky"), "environment"))
 
     def test_the_question_carries_only_the_root_cause(self):
         class Fake:
@@ -64,9 +59,11 @@ class RootCauseTests(unittest.TestCase):
         self.assertNotIn("test_bug", fake.messages[0]["content"].split("root cause was found")[1])
         self.assertIs(fake.schema, guardrails.ROOT_SCHEMA)
 
-    def test_bad_reply_means_no_change(self):
+    def test_bad_reply_means_no_flag(self):
         class Bad:
             def chat(self, *a, **k):
                 from tfa.llm import Reply
                 return Reply(content="not json", seconds=1, prompt_tokens=1, output_tokens=1)
-        self.assertEqual(guardrails.root_cause_category(self.TB, Bad())[0], None)
+        category, _ = guardrails.root_cause_category(self.TB, Bad())
+        self.assertIsNone(category)
+        self.assertFalse(guardrails.needs_review(self.TB, category))

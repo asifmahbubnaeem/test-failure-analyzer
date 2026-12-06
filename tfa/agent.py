@@ -98,16 +98,17 @@ def investigate(case: Case, client: Ollama, trace: list | None = None,
     verdict, usage = _investigate(case, client, trace, think_final, memory)
     usage["model_category"], usage["guardrails"] = verdict.category, []
     if guard:
-        # The model-based check first, the deterministic rerun rule last: hard evidence wins.
+        verdict, usage["guardrails"] = guardrails.apply(case, verdict)
+        # After the rules: does the root cause, read on its own, agree with the verdict? If not, the
+        # verdict stands but is flagged for a person to review.
         root_category, reply = guardrails.root_cause_category(verdict, client)
         usage["seconds"] += reply.seconds
         usage["prompt_tokens"] += reply.prompt_tokens
         usage["output_tokens"] += reply.output_tokens
         usage["root_cause_category"] = root_category
-        trace.append({"kind": "root_check", "category": root_category, "seconds": reply.seconds})
-        verdict, fired = guardrails.apply_root_cause(verdict, root_category)
-        verdict, fired_rerun = guardrails.apply(case, verdict)
-        usage["guardrails"] = fired + fired_rerun
+        usage["needs_review"] = guardrails.needs_review(verdict, root_category)
+        trace.append({"kind": "root_check", "category": root_category, "needs_review": usage["needs_review"],
+                      "seconds": reply.seconds})
         if usage["guardrails"]:
             trace.append({"kind": "guardrail", "fired": usage["guardrails"], "category": verdict.category})
     return verdict, usage

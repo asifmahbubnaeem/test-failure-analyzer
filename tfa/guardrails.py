@@ -41,11 +41,14 @@ def apply(case: Case, verdict: Verdict) -> tuple[Verdict, list[str]]:
 
 # ---- root-cause check -----------------------------------------------------------------------
 # The model sometimes writes the right diagnosis and then picks the wrong label, e.g. "the app
-# checks for None instead of empty strings, so no error is shown" labelled test_bug. Asking it, in
-# a separate short call, which category that sentence describes separates the two steps. The rule
-# only swaps product_bug and test_bug: that is the boundary where the mistake was seen, and a root
-# cause like "the cart API returns 500" read on its own says environment even for a flaky run.
-SWAPPABLE = {"product_bug", "test_bug"}
+# checks for None instead of empty strings, so no error is shown" labelled test_bug. A separate
+# short call asks which category the root cause sentence alone describes.
+# Replayed on 72 recorded verdicts, using that answer to override the verdict fixed 1 case and
+# broke 2: the same model misreads the sentence as often as it mislabels the verdict. So a
+# disagreement is a flag for a person to review, not an override. Only product_bug vs test_bug
+# is flagged: that is where the mistake was seen, and a root cause like "the cart API returns
+# 500" read on its own says environment even for a flaky run.
+REVIEWABLE = {"product_bug", "test_bug"}
 ROOT_SCHEMA = {"type": "object", "properties": {"category": {"type": "string", "enum": list(CATEGORIES)}},
                "required": ["category"]}
 ROOT_PROMPT = (
@@ -66,10 +69,7 @@ def root_cause_category(verdict: Verdict, client) -> tuple[str | None, object]:
     return (category if category in CATEGORIES else None), reply
 
 
-def apply_root_cause(verdict: Verdict, root_category: str | None) -> tuple[Verdict, list[str]]:
-    if (root_category and root_category != verdict.category
-            and {root_category, verdict.category} <= SWAPPABLE):
-        note = (f"the root cause describes a {root_category}, not a {verdict.category} "
-                "(guardrail: root-cause)")
-        return replace(verdict, category=root_category, evidence=[note, *verdict.evidence][:3]), ["root-cause"]
-    return verdict, []
+def needs_review(verdict: Verdict, root_category: str | None) -> bool:
+    """True when the verdict and its own root cause point to different sides of product vs test."""
+    return bool(root_category and root_category != verdict.category
+                and {root_category, verdict.category} <= REVIEWABLE)
