@@ -4,10 +4,11 @@ An AI agent that reads a failed CI run and says **why** it failed: a bug in the 
 the test, a flaky test, a broken environment, or a CI infrastructure problem. Every version is
 scored against labelled failures before it ships.
 
-**Status: week 3 of 6.** A hand-written agent loop in which qwen3:8b investigates with read-only
+**Status: week 4 of 6.** A hand-written agent loop in which qwen3:8b investigates with read-only
 tools (rerun results, the run's diff, test and app source, log search), then gives one validated
 verdict, which a deterministic guardrail checks. Since week 3 it also remembers resolved past
-failures. On 24 labelled failures:
+failures, and code makes it check a remembered answer against the new failure before using it.
+On 24 labelled failures:
 
 | | Accuracy |
 | --- | --- |
@@ -15,6 +16,7 @@ failures. On 24 labelled failures:
 | Agent (week 2) | 75% |
 | Agent with memory, failure not seen before | 83% |
 | Agent with memory, failure seen before | 100% |
+| ...and made to check the remembered answer (week 4) | 100%, with no answer copied unchecked |
 
 ## How it is measured
 
@@ -138,6 +140,42 @@ Full reports, including every answer and a step-by-step trace of each agent run,
 `evals/results/`. The week 3 runs were split into parts of 8 to 12 cases and merged with
 `evals/merge_results.py`; the merged reports end in `-merged.md`.
 
+## Results, week 4: guardrails that check the model
+
+Two weeks of traces showed the same pattern: the model has the evidence and still does the wrong
+thing. Week 4 adds code that checks it, rather than prompts that ask it nicely.
+
+**1. Verify before copying.** In week 3, 17 of the 20 cases shown a past match answered with no
+tool call at all. Now, if the agent was shown a match and tries to finish without looking at
+anything, code refuses once: check this run first. Run on all 24 cases in recurring mode:
+
+| Recurring mode, 24 cases | Week 3 | Week 4 |
+| --- | --- | --- |
+| Correct | 100% | 100% |
+| Both runs of a scenario agree | 12 of 12 | 12 of 12 |
+| Shown a match and answered without checking anything | 17 of 20 | **0 of 20** |
+| Tool calls per case | 1.5 | 2.9 |
+| Time per case | 668 s | 926 s |
+| Prompt tokens per case | ~6,300 | ~11,900 |
+
+17 cases were refused once and then checked; the other 3 checked on their own. The checks were
+real: each read this run's diff, test or app code, or logs, for the specific cause the past
+resolution named. Checking never talked the agent out of a correct match. It costs about twice the
+tokens of copying, still well under a full investigation (~15,000).
+
+**2. Root cause vs category, as a flag.** The model sometimes writes the right diagnosis and
+labels it wrong: "the app checks for None instead of empty strings, so no error shows", labelled
+test_bug. A second short call asks which category the root cause sentence alone describes.
+Before running the agent again, this was replayed on all 72 verdicts already recorded
+(`evals/replay_root_check.py`, 12 minutes). Used as an override, it fixed 1 verdict and broke 2:
+the same model misreads the sentence as often as it mislabels the verdict. So a disagreement
+between product_bug and test_bug now **flags the case for review** and leaves the verdict alone.
+It flagged 3 of the 72 old verdicts, one of them wrong; in the week 4 run every verdict was right
+and nothing was flagged.
+
+New-failure mode was not rerun: no match is shown there, so verify-before-copy never acts, and the
+flag does not change verdicts.
+
 ## Run it
 
 Python 3.11+, standard library only. The baseline needs [Ollama](https://ollama.com) with
@@ -162,6 +200,12 @@ python3 evals/retrieval_eval.py --cases ../tfa-failure-lab/cases --history ../tf
 # a run split into parts (--only): merge them into one report
 python3 evals/merge_results.py evals/results/<part1>.json evals/results/<part2>.json
 
+# a whole eval as unattended acts: each part committed and pushed, resumable, then merged
+nohup python3 evals/run_acts.py --plan week4-recurring > evals/acts.log 2>&1 &
+
+# replay the root-cause check on recorded verdicts (one short call per case)
+python3 evals/replay_root_check.py evals/results/<results>.json
+
 python3 -m unittest discover -s tests -t .
 ```
 
@@ -183,3 +227,5 @@ python3 -m unittest discover -s tests -t .
 | `evals/run_eval.py` | Runs a predictor over labelled cases: accuracy, consistency, per-category scores, confusion matrix |
 | `evals/retrieval_eval.py` | Scores retrievers without the model |
 | `evals/merge_results.py` | Merges a run split into parts |
+| `evals/run_acts.py` | Runs a whole eval as resumable acts, committing each part |
+| `evals/replay_root_check.py` | Replays the root-cause check on recorded verdicts |

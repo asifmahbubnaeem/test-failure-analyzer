@@ -66,7 +66,7 @@ def code_version() -> str:
 def save_and_push(message: str, state_file: Path) -> None:
     git("add", "evals/results", str(state_file.relative_to(ROOT)))
     code, out = git("commit", "-m", message + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
-    if code != 0 and "nothing to commit" not in out:
+    if code != 0 and "nothing to commit" not in out and "nothing added to commit" not in out:
         log(f"commit failed: {out.splitlines()[-1] if out else code}")
         return
     code, out = git("push")
