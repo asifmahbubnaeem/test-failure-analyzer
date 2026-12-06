@@ -93,7 +93,11 @@ runs:
           curl -sf http://localhost:11434/api/version > /dev/null && break
           sleep 1
         done
-        ollama pull "$MODEL"
+        # Quiet: the progress bar writes thousands of lines to the job log. Show it only on failure.
+        if ! ollama pull "$MODEL" > "$RUNNER_TEMP/ollama-pull.log" 2>&1; then
+          tail -c 2000 "$RUNNER_TEMP/ollama-pull.log"; exit 1
+        fi
+        echo "model ready: $MODEL"
 
     - name: Analyze the failure
       id: analyze
