@@ -35,3 +35,24 @@ def load(path: Path) -> Case:
         diff=read("diff.patch"),
         source_dir=path / "source" if (path / "source").is_dir() else None,
     )
+
+
+def from_files(junit_xml: Path, *, rerun_xml: Path | None = None, test_log: Path | None = None,
+               app_log: Path | None = None, diff: Path | None = None, source_dir: Path | None = None,
+               case_id: str = "ci-run") -> Case:
+    """A case from a CI run's own files, wherever they are (the analyze command and the Action).
+    Only the JUnit report is required; the agent works with whatever else is there."""
+
+    def read(p: Path | None) -> str:
+        return Path(p).read_text(errors="replace") if p and Path(p).is_file() else ""
+
+    rerun_text = read(rerun_xml)
+    return Case(
+        case_id=case_id,
+        report=junit.parse(read(junit_xml)),
+        test_log=read(test_log),
+        app_log=read(app_log),
+        rerun=junit.parse(rerun_text) if rerun_text else None,
+        diff=read(diff),
+        source_dir=Path(source_dir) if source_dir and Path(source_dir).is_dir() else None,
+    )

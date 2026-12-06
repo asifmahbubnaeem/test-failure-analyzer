@@ -1,0 +1,140 @@
+name: Test Failure Analyzer
+description: >-
+  Reads a failed test run and says why it failed: product bug, test bug, flaky test, environment
+  or CI problem. Runs a local model (Ollama) on the runner; posts the verdict to the job summary
+  and, on pull requests, as a comment.
+branding:
+  icon: search
+  color: orange
+
+inputs:
+  junit:
+    description: JUnit XML of the test run (required)
+    required: true
+  rerun:
+    description: JUnit XML of rerunning the failed tests once (strongly recommended)
+    required: false
+    default: ""
+  test-log:
+    description: The test runner's output
+    required: false
+    default: ""
+  app-log:
+    description: The application's log during the tests
+    required: false
+    default: ""
+  diff:
+    description: What changed in this run, as a diff
+    required: false
+    default: ""
+  source:
+    description: Folder with the tested code (tests and app)
+    required: false
+    default: ""
+  history:
+    description: Folder of resolved past failures, so repeats are recognised
+    required: false
+    default: ""
+  model:
+    description: Ollama model to run
+    required: false
+    default: qwen3:8b
+  comment:
+    description: Post the verdict as a pull request comment (pull_request events only)
+    required: false
+    default: "true"
+  github-token:
+    description: Token for the PR comment; needs pull-requests write
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  category:
+    description: product_bug, test_bug, flaky, environment, infra, or empty if not analyzed
+    value: ${{ steps.analyze.outputs.category }}
+  needs-review:
+    description: "true when the verdict and its own root cause disagree"
+    value: ${{ steps.analyze.outputs.needs-review }}
+  verdict-json:
+    description: Path of the verdict JSON
+    value: ${{ steps.analyze.outputs.verdict-json }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Ollama
+      shell: bash
+      run: |
+        set -euo pipefail
+        curl -fsSL https://ollama.com/install.sh | sh
+        # The installer starts a system service; run our own server instead, with models in the
+        # runner's home so they can be cached between runs.
+        sudo systemctl stop ollama 2>/dev/null || true
+
+    - name: Restore the model from cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.ollama/models
+        key: tfa-ollama-${{ inputs.model }}
+
+    - name: Start Ollama and fetch the model
+      shell: bash
+      env:
+        MODEL: ${{ inputs.model }}
+      run: |
+        set -euo pipefail
+        export OLLAMA_MODELS="$HOME/.ollama/models"
+        nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+        for i in $(seq 1 30); do
+          curl -sf http://localhost:11434/api/version > /dev/null && break
+          sleep 1
+        done
+        ollama pull "$MODEL"
+
+    - name: Analyze the failure
+      id: analyze
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}
+        JUNIT: ${{ inputs.junit }}
+        RERUN: ${{ inputs.rerun }}
+        TEST_LOG: ${{ inputs.test-log }}
+        APP_LOG: ${{ inputs.app-log }}
+        DIFF: ${{ inputs.diff }}
+        SOURCE: ${{ inputs.source }}
+        HISTORY: ${{ inputs.history }}
+        MODEL: ${{ inputs.model }}
+      run: |
+        set -euo pipefail
+        out="$RUNNER_TEMP/tfa"
+        mkdir -p "$out"
+        args=(analyze --junit "$JUNIT" --model "$MODEL"
+              --markdown "$out/verdict.md" --json "$out/verdict.json" --trace "$out/trace.jsonl")
+        [ -n "$RERUN" ] && args+=(--rerun "$RERUN")
+        [ -n "$TEST_LOG" ] && args+=(--test-log "$TEST_LOG")
+        [ -n "$APP_LOG" ] && args+=(--app-log "$APP_LOG")
+        [ -n "$DIFF" ] && args+=(--diff "$DIFF")
+        [ -n "$SOURCE" ] && args+=(--source "$SOURCE")
+        [ -n "$HISTORY" ] && args+=(--history "$HISTORY")
+        python -m tfa "${args[@]}"
+        cat "$out/verdict.md" >> "$GITHUB_STEP_SUMMARY"
+        python - "$out/verdict.json" >> "$GITHUB_OUTPUT" <<'EOF'
+        import json, sys
+        d = json.load(open(sys.argv[1]))
+        print("category=" + ((d.get("verdict") or {}).get("category") or ""))
+        print("needs-review=" + str(bool((d.get("usage") or {}).get("needs_review"))).lower())
+        print("verdict-json=" + sys.argv[1])
+        EOF
+
+    - name: Comment on the pull request
+      if: github.event_name == 'pull_request' && inputs.comment == 'true'
+      shell: bash
+      continue-on-error: true  # e.g. a PR from a fork, whose token can't comment
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+      run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/tfa/verdict.md"
