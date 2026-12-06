@@ -1,0 +1,238 @@
+{
+  "summary": {
+    "predictor": "agent +memory(recurring)",
+    "model": "qwen3:8b",
+    "cases": 4,
+    "scenarios": 4,
+    "accuracy": 1.0,
+    "scenario_weighted_accuracy": 1.0,
+    "consistent_scenarios": [
+      0,
+      0
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "test_bug": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "environment": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "seconds_total": 4068.8,
+    "seconds_per_case": 1017.2,
+    "prompt_tokens_per_case": 11390,
+    "memory_threshold": 0.6,
+    "tool_calls_per_case": 2.0,
+    "no_tool_calls": 0,
+    "tool_use": {
+      "get_diff": 2,
+      "get_test_source": 2,
+      "read_source": 2,
+      "search_logs": 2
+    },
+    "model_only_accuracy": 1.0,
+    "memory_shown": {
+      "case-0001": [
+        [
+          "hist-0001",
+          0.917
+        ]
+      ],
+      "case-0007": [
+        [
+          "hist-0004",
+          0.933
+        ]
+      ],
+      "case-0013": [
+        [
+          "hist-0007",
+          0.917
+        ]
+      ],
+      "case-0023": [
+        [
+          "hist-0012",
+          0.938
+        ]
+      ]
+    },
+    "guardrails_fired": {},
+    "verify_nudged": 4,
+    "needs_review": {
+      "flagged": 0,
+      "flagged_and_wrong": 0,
+      "wrong": 0,
+      "wrong_and_flagged": 0,
+      "checked": 4
+    }
+  },
+  "rows": [
+    {
+      "case_id": "case-0001",
+      "scenario": "pb-sort-price",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application sorts products by the displayed price text instead of the numerical value, leading to incorrect sorting order.",
+        "evidence": [
+          "The application log summary shows no server errors, indicating the issue is not environmental.",
+          "The test failure is consistent across reruns, indicating a product bug rather than a flaky issue.",
+          "The shop.js code now reads the price as shown (text) instead of the numerical value from dataset, causing incorrect sorting."
+        ]
+      },
+      "usage": {
+        "seconds": 824.22,
+        "prompt_tokens": 8883,
+        "output_tokens": 247,
+        "steps": 3,
+        "tool_calls": 1,
+        "tools_used": [
+          "get_diff"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0001",
+            0.917
+          ]
+        ],
+        "verify_nudged": true,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0007",
+      "scenario": "pb-checkout-validation",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application's checkout validation incorrectly checks for `None` instead of empty strings, allowing empty fields and not triggering error messages.",
+        "evidence": [
+          "if firstName is None: error = \"Error: First name is required.\"",
+          "The test expects an error message when fields are empty, but the application does not trigger the error because it checks for None rather than empty strings.",
+          "Similar past failures were resolved as product_bug due to the same issue."
+        ]
+      },
+      "usage": {
+        "seconds": 943.1899999999998,
+        "prompt_tokens": 9827,
+        "output_tokens": 406,
+        "steps": 4,
+        "tool_calls": 2,
+        "tools_used": [
+          "get_test_source",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0004",
+            0.933
+          ]
+        ],
+        "verify_nudged": true,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0013",
+      "scenario": "tb-sort-direction",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is asserting the wrong sorting order, expecting a Z-to-A sort but checking for ascending order.",
+        "evidence": [
+          "assert_sorted(names)",
+          "Similar past failure: Z-to-A sort test asserts ascending order instead of descending",
+          "The test 'test_sort_by_name_za' is expecting a descending (Z-to-A) sort, but the assertion is checking for ascending order."
+        ]
+      },
+      "usage": {
+        "seconds": 972.27,
+        "prompt_tokens": 15515,
+        "output_tokens": 401,
+        "steps": 6,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "get_diff",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0007",
+            0.917
+          ]
+        ],
+        "verify_nudged": true,
+        "model_category": "test_bug",
+        "guardrails": [],
+        "root_cause_category": "test_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0023",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The application cannot connect to the Postgres database, leading to server errors and test failures.",
+        "evidence": [
+          "psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "GET /inventory.html: 29 of 29 calls failed with a server error",
+          "The shop cannot reach its Postgres database, so every page after login fails"
+        ]
+      },
+      "usage": {
+        "seconds": 1329.0,
+        "prompt_tokens": 11337,
+        "output_tokens": 482,
+        "steps": 3,
+        "tool_calls": 1,
+        "tools_used": [
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0012",
+            0.938
+          ]
+        ],
+        "verify_nudged": true,
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    }
+  ]
+}
