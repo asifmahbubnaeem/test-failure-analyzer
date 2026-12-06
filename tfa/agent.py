@@ -55,6 +55,12 @@ MEMORY_RULE = (
     "follow one only if this run's own evidence fits it, and say so in your evidence."
 )
 
+VERIFY = (
+    "Not yet. A similar past failure is listed, but you have not looked at this run at all. Call at least one "
+    "tool to confirm or rule out that the same cause applies here (for example get_test_source, read_source, "
+    "get_diff or search_logs), then call finish."
+)
+
 NUDGE = "Call a tool to look further, or call finish if you have enough evidence. Do not describe: call."
 
 
@@ -92,7 +98,16 @@ def investigate(case: Case, client: Ollama, trace: list | None = None,
     verdict, usage = _investigate(case, client, trace, think_final, memory)
     usage["model_category"], usage["guardrails"] = verdict.category, []
     if guard:
-        verdict, usage["guardrails"] = guardrails.apply(case, verdict)
+        # The model-based check first, the deterministic rerun rule last: hard evidence wins.
+        root_category, reply = guardrails.root_cause_category(verdict, client)
+        usage["seconds"] += reply.seconds
+        usage["prompt_tokens"] += reply.prompt_tokens
+        usage["output_tokens"] += reply.output_tokens
+        usage["root_cause_category"] = root_category
+        trace.append({"kind": "root_check", "category": root_category, "seconds": reply.seconds})
+        verdict, fired = guardrails.apply_root_cause(verdict, root_category)
+        verdict, fired_rerun = guardrails.apply(case, verdict)
+        usage["guardrails"] = fired + fired_rerun
         if usage["guardrails"]:
             trace.append({"kind": "guardrail", "fired": usage["guardrails"], "category": verdict.category})
     return verdict, usage
@@ -102,7 +117,7 @@ def _investigate(case: Case, client: Ollama, trace: list, think_final: bool, mem
     tools = Tools(case, memory)
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": overview(case, memory)}]
     usage = {"seconds": 0.0, "prompt_tokens": 0, "output_tokens": 0, "steps": 0, "tool_calls": 0,
-             "tools_used": [], "nudges": 0, "memory_shown": []}
+             "tools_used": [], "nudges": 0, "memory_shown": [], "verify_nudged": False}
     if memory is not None:
         shown = memory.similar(signature.extract(case))
         usage["memory_shown"] = [[m.record.record_id, round(m.score, 3)] for m in shown]
@@ -133,6 +148,14 @@ def _investigate(case: Case, client: Ollama, trace: list, think_final: bool, mem
                 continue
             break
         if any(c.get("function", {}).get("name") == "finish" for c in calls):
+            # Verify before copying: shown a past match and nothing checked yet -> refuse once.
+            if usage["memory_shown"] and usage["tool_calls"] == 0 and not usage["verify_nudged"] and step < MAX_STEPS:
+                usage["verify_nudged"] = True
+                for call in calls:
+                    messages.append({"role": "tool", "tool_name": call.get("function", {}).get("name", ""),
+                                     "content": VERIFY})
+                trace.append({"kind": "verify_nudge", "step": step})
+                continue
             trace.append({"kind": "finish", "step": step})
             break
         for call in calls:

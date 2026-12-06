@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from tfa import agent
+from tfa import agent, guardrails
 from tfa.case import load
 from tfa.llm import Reply
 from tfa.tools import Tools
@@ -16,13 +16,19 @@ def call(name, **args):
 
 
 class ScriptedModel:
-    """Plays back tool calls, then plain text, then the final JSON; records every request."""
+    """Plays back tool calls, then plain text, then the final JSON; records every request.
+    The root-cause check (a separate call after the verdict) is answered with `root`, a category
+    or None, and recorded apart in root_requests so the scripted turns stay as they were."""
 
-    def __init__(self, *turns):
+    def __init__(self, *turns, root=None):
         self.turns = list(turns)
         self.requests = []
+        self.root, self.root_requests = root, []
 
     def chat(self, messages, json_schema=None, think=False, tools=None):
+        if json_schema is guardrails.ROOT_SCHEMA:
+            self.root_requests.append(messages)
+            return Reply(content=json.dumps({"category": self.root}), seconds=1, prompt_tokens=20, output_tokens=3)
         self.requests.append({"messages": [dict(m) for m in messages], "tools": tools, "schema": json_schema})
         turn = self.turns.pop(0)
         if isinstance(turn, list):
@@ -144,3 +150,19 @@ class ToolTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_root_cause_check_runs_before_the_rerun_rule(self):
+        # The model says test_bug, its root cause reads as product_bug: swapped.
+        model = ScriptedModel([call("finish")], FINAL, root="product_bug")
+        verdict, usage = agent.investigate(load(V2 / "case-0101"), model)
+        self.assertEqual((verdict.category, usage["guardrails"], usage["root_cause_category"]),
+                         ("product_bug", ["root-cause"], "product_bug"))
+        self.assertEqual(len(model.root_requests), 1)
+        # On a flaky run the rerun rule still has the last word.
+        verdict, usage = agent.investigate(load(V2 / "case-0102"), ScriptedModel([call("finish")], FINAL, root="product_bug"))
+        self.assertEqual((verdict.category, usage["guardrails"]), ("flaky", ["root-cause", "rerun-passed"]))
+
+    def test_no_guardrails_means_no_root_check(self):
+        model = ScriptedModel([call("finish")], FINAL, root="product_bug")
+        verdict, usage = agent.investigate(load(V2 / "case-0101"), model, guard=False)
+        self.assertEqual((verdict.category, model.root_requests), ("test_bug", []))

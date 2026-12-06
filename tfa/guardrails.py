@@ -6,10 +6,11 @@ the model's own accuracy next to the accuracy with guardrails.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 
 from tfa.case import Case
-from tfa.schema import Verdict
+from tfa.schema import CATEGORIES, DEFINITIONS, Verdict
 from tfa.tools import _test_key
 
 
@@ -36,3 +37,39 @@ def apply(case: Case, verdict: Verdict) -> tuple[Verdict, list[str]]:
         verdict = replace(verdict, category="flaky", evidence=[note, *verdict.evidence][:3])
         fired.append("rerun-passed")
     return verdict, fired
+
+
+# ---- root-cause check -----------------------------------------------------------------------
+# The model sometimes writes the right diagnosis and then picks the wrong label, e.g. "the app
+# checks for None instead of empty strings, so no error is shown" labelled test_bug. Asking it, in
+# a separate short call, which category that sentence describes separates the two steps. The rule
+# only swaps product_bug and test_bug: that is the boundary where the mistake was seen, and a root
+# cause like "the cart API returns 500" read on its own says environment even for a flaky run.
+SWAPPABLE = {"product_bug", "test_bug"}
+ROOT_SCHEMA = {"type": "object", "properties": {"category": {"type": "string", "enum": list(CATEGORIES)}},
+               "required": ["category"]}
+ROOT_PROMPT = (
+    "Failure categories:\n" + "\n".join(f"- {c}: {DEFINITIONS[c]}" for c in CATEGORIES)
+    + "\n\nA failed CI test run was investigated and this root cause was found:\n{root_cause}\n\n"
+    "Which category does this root cause describe? Judge only the sentence above. Answer as JSON."
+)
+
+
+def root_cause_category(verdict: Verdict, client) -> tuple[str | None, object]:
+    """The category the model gives the root cause sentence alone, and the reply (for timing)."""
+    reply = client.chat([{"role": "user", "content": ROOT_PROMPT.format(root_cause=verdict.root_cause)}],
+                        json_schema=ROOT_SCHEMA)
+    try:
+        category = json.loads(reply.content).get("category")
+    except (json.JSONDecodeError, AttributeError):
+        category = None
+    return (category if category in CATEGORIES else None), reply
+
+
+def apply_root_cause(verdict: Verdict, root_category: str | None) -> tuple[Verdict, list[str]]:
+    if (root_category and root_category != verdict.category
+            and {root_category, verdict.category} <= SWAPPABLE):
+        note = (f"the root cause describes a {root_category}, not a {verdict.category} "
+                "(guardrail: root-cause)")
+        return replace(verdict, category=root_category, evidence=[note, *verdict.evidence][:3]), ["root-cause"]
+    return verdict, []
