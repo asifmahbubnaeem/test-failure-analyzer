@@ -4,7 +4,8 @@ An AI agent that reads a failed CI run and says **why** it failed: a bug in the 
 the test, a flaky test, a broken environment, or a CI infrastructure problem. Every version is
 scored against labelled failures before it ships.
 
-**Status: week 4 of 6.** A hand-written agent loop in which qwen3:8b investigates with read-only
+**Status: week 5 of 6.** It now runs in CI as a GitHub Action and comments its verdict on pull
+requests ([example](https://github.com/asifmahbubnaeem/tfa-failure-lab/pull/1)). A hand-written agent loop in which qwen3:8b investigates with read-only
 tools (rerun results, the run's diff, test and app source, log search), then gives one validated
 verdict, which a deterministic guardrail checks. Since week 3 it also remembers resolved past
 failures, and code makes it check a remembered answer against the new failure before using it.
@@ -17,6 +18,62 @@ On 24 labelled failures:
 | Agent with memory, failure not seen before | 83% |
 | Agent with memory, failure seen before | 100% |
 | ...and made to check the remembered answer (week 4) | 100%, with no answer copied unchecked |
+
+24 cases from 12 scenarios is a small set. The agent's gain over the baseline (10 cases it gets
+right that the baseline misses, 4 the other way) gives an exact McNemar p of about 0.18, and the
+two runs of a scenario are not independent. Read the differences as directions, not proof; a
+larger case set is planned.
+
+## Use it in your CI
+
+Add a job that runs after your tests fail. It installs [Ollama](https://ollama.com) on the
+runner, runs qwen3:8b locally (no API key, nothing leaves the runner), and posts the verdict to the
+job summary and, on pull requests, as a comment.
+
+```yaml
+  analyze:
+    needs: test                        # your test job
+    if: failure() && needs.test.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pull-requests: write             # for the PR comment
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4   # the reports your test job uploaded
+        with:
+          name: test-reports
+          path: run
+      - uses: asifmahbubnaeem/test-failure-analyzer@main
+        with:
+          junit: run/junit.xml
+          rerun: run/rerun.xml         # failed tests rerun once: strongly recommended
+          test-log: run/test_log.txt
+          app-log: run/app.log
+          source: .
+```
+
+| Input | Required | What it is |
+| --- | --- | --- |
+| `junit` | yes | JUnit XML of the run |
+| `rerun` | no | JUnit XML of rerunning only the failed tests once (`pytest --lf`); how flaky tests are told apart |
+| `test-log` | no | The test runner's output |
+| `app-log` | no | The application's log during the tests |
+| `diff` | no | What changed in this run, as a diff |
+| `source` | no | Folder with the tested code |
+| `history` | no | Folder of resolved past failures, so repeats are recognised |
+| `model` | no | Ollama model, default `qwen3:8b` |
+| `comment` | no | Comment on the PR, default `true` |
+
+Outputs: `category`, `needs-review` (the verdict and its own root cause disagree) and
+`verdict-json`. The step never fails your pipeline: if it can't analyze, it says so in the summary.
+
+On the lab's demo PR, a tax-rounding bug, the whole job took 7.5 minutes on a standard GitHub
+runner: 36 s to install Ollama, seconds to download the 5.2 GB model (cached after the first run),
+and 6 minutes to investigate. It named the bug and quoted the faulty line from the PR's diff. It is
+AI triage: a starting point for a person, not a decision. A new failure it hasn't seen is right
+roughly 75 to 85% of the time on the lab's cases.
 
 ## How it is measured
 
@@ -178,10 +235,15 @@ flag does not change verdicts.
 
 ## Run it
 
-Python 3.11+, standard library only. The baseline needs [Ollama](https://ollama.com) with
-`qwen3:8b`.
+Python 3.11+, standard library only. The baseline and the agent need [Ollama](https://ollama.com)
+with `qwen3:8b`.
 
 ```sh
+# analyze one failed run on your machine
+python3 -m tfa analyze --junit reports/junit.xml --rerun reports/rerun.xml \
+  --test-log test_log.txt --app-log app.log --source . --markdown verdict.md
+
+# the evals
 git clone https://github.com/asifmahbubnaeem/tfa-failure-lab ../tfa-failure-lab
 
 python3 evals/run_eval.py --cases ../tfa-failure-lab/cases --predictor majority
@@ -229,3 +291,4 @@ python3 -m unittest discover -s tests -t .
 | `evals/merge_results.py` | Merges a run split into parts |
 | `evals/run_acts.py` | Runs a whole eval as resumable acts, committing each part |
 | `evals/replay_root_check.py` | Replays the root-cause check on recorded verdicts |
+| `action.yml`, `tfa/cli.py` | The GitHub Action, and the `python -m tfa analyze` command it runs |
