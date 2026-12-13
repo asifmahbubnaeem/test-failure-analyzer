@@ -1,0 +1,437 @@
+{
+  "summary": {
+    "predictor": "agent +memory(recurring)",
+    "model": "qwen3:8b",
+    "cases": 8,
+    "scenarios": 4,
+    "accuracy": 0.25,
+    "scenario_weighted_accuracy": 0.25,
+    "consistent_scenarios": [
+      4,
+      4
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 2,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "test_bug": {
+        "support": 2,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "environment": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 0.5
+      }
+    },
+    "seconds_total": 8329.5,
+    "seconds_per_case": 1041.1,
+    "prompt_tokens_per_case": 14849,
+    "memory_threshold": 0.6,
+    "tool_calls_per_case": 4.4,
+    "no_tool_calls": 0,
+    "tool_use": {
+      "search_logs": 17,
+      "read_source": 11,
+      "get_test_source": 4,
+      "get_diff": 3
+    },
+    "model_only_accuracy": 0.25,
+    "memory_shown": {
+      "case-0003": [
+        [
+          "hist-0002",
+          0.917
+        ]
+      ],
+      "case-0004": [
+        [
+          "hist-0002",
+          0.917
+        ]
+      ],
+      "case-0013": [
+        [
+          "hist-0007",
+          0.917
+        ]
+      ],
+      "case-0014": [
+        [
+          "hist-0007",
+          0.917
+        ]
+      ],
+      "case-0021": [
+        [
+          "hist-0011",
+          0.938
+        ]
+      ],
+      "case-0022": [
+        [
+          "hist-0011",
+          0.938
+        ]
+      ],
+      "case-0023": [
+        [
+          "hist-0012",
+          0.938
+        ]
+      ],
+      "case-0024": [
+        [
+          "hist-0012",
+          0.938
+        ]
+      ]
+    },
+    "guardrails_fired": {},
+    "verify_nudged": 3,
+    "needs_review": {
+      "flagged": 1,
+      "flagged_and_wrong": 1,
+      "wrong": 6,
+      "wrong_and_flagged": 1,
+      "checked": 8
+    }
+  },
+  "rows": [
+    {
+      "case_id": "case-0003",
+      "scenario": "pb-tax-rounding",
+      "expected": "product_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test expects the total to be calculated as Item + Tax, but the application calculates total as subtotal * (1 + tax rate), which is a different formula.",
+        "evidence": [
+          "The test's expected total uses the wrong rounding; the app's total is correct.",
+          "The test's error message: AssertionError: Total mismatch. Item(50.49) + Tax(4.03) != Total(54.53)",
+          "The application's totals function calculates total as subtotal * (1 + tax rate) with ROUND_HALF_UP."
+        ]
+      },
+      "usage": {
+        "seconds": 840.9,
+        "prompt_tokens": 10338,
+        "output_tokens": 307,
+        "steps": 4,
+        "tool_calls": 3,
+        "tools_used": [
+          "search_logs",
+          "read_source",
+          "get_test_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0002",
+            0.917
+          ]
+        ],
+        "verify_nudged": false,
+        "model_category": "test_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": true
+      }
+    },
+    {
+      "case_id": "case-0004",
+      "scenario": "pb-tax-rounding",
+      "expected": "product_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test's expected total uses the wrong rounding, while the app's total is correctly rounded with ROUND_HALF_UP.",
+        "evidence": [
+          "The test's expected total uses the wrong rounding; the app's total is correct.",
+          "The test's assertion is incorrect as it assumes the total is calculated with ROUND_HALF_UP.",
+          "The application uses ROUND_DOWN for tax calculation and ROUND_HALF_UP for total."
+        ]
+      },
+      "usage": {
+        "seconds": 880.1,
+        "prompt_tokens": 13010,
+        "output_tokens": 332,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0002",
+            0.917
+          ]
+        ],
+        "verify_nudged": false,
+        "model_category": "test_bug",
+        "guardrails": [],
+        "root_cause_category": "test_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0013",
+      "scenario": "tb-sort-direction",
+      "expected": "test_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application's Z-to-A sort functionality is returning items in ascending order instead of descending order.",
+        "evidence": [
+          "The test expects the products to be sorted in Z-to-A order, but the actual result is in ascending order.",
+          "A similar past failure was resolved as product_bug: The shop's Z-to-A sort returns items in ascending order.",
+          "The test code now uses assert_sorted(names) instead of assert_sorted(names, reverse=True), which suggests the test was updated to match the application's behavior."
+        ]
+      },
+      "usage": {
+        "seconds": 909.7099999999999,
+        "prompt_tokens": 15153,
+        "output_tokens": 374,
+        "steps": 6,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "get_diff"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0007",
+            0.917
+          ]
+        ],
+        "verify_nudged": true,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0014",
+      "scenario": "tb-sort-direction",
+      "expected": "test_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The Z-to-A sort functionality in the application is returning items in ascending order instead of descending order.",
+        "evidence": [
+          "AssertionError: Expected sorted=['Canvas Tote Bag', 'Desk Lamp', 'Mechanical Keyboard', 'Notebook Set', 'Trail Water Bottle', 'Wireless Mouse'], got=['Wireless Mouse', 'Trail Water Bottle', 'Notebook Set', 'Mechanical Keyboard', 'Desk Lamp', 'Canvas Tote Bag']",
+          "Similar past failures: resolved as product_bug: The shop's Z-to-A sort returns items in ascending order.",
+          "The test is expecting a Z-to-A sort, but the actual result is in ascending order."
+        ]
+      },
+      "usage": {
+        "seconds": 896.9300000000001,
+        "prompt_tokens": 14638,
+        "output_tokens": 339,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "read_source",
+          "read_source",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0007",
+            0.917
+          ]
+        ],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0021",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The tax rate is not properly defined or retrieved, causing the checkout process to fail and leading to timeouts in the tests.",
+        "evidence": [
+          "6x KeyError: 'TAX_RATE'",
+          "6x KeyError: b'TAX_RATE'",
+          "GET /checkout-step-two.html: 6 of 6 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 1282.3899999999999,
+        "prompt_tokens": 16948,
+        "output_tokens": 346,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "search_logs",
+          "search_logs",
+          "read_source",
+          "read_source",
+          "get_diff"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0011",
+            0.938
+          ]
+        ],
+        "verify_nudged": true,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0022",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The tax rate is not properly defined or retrieved in the application, causing the checkout process to fail.",
+        "evidence": [
+          "6x KeyError: 'TAX_RATE'",
+          "6x KeyError: b'TAX_RATE'",
+          "The tests are failing due to timeouts in the checkout process, which is caused by the application's inability to retrieve the tax rate."
+        ]
+      },
+      "usage": {
+        "seconds": 949.82,
+        "prompt_tokens": 12287,
+        "output_tokens": 409,
+        "steps": 5,
+        "tool_calls": 3,
+        "tools_used": [
+          "search_logs",
+          "search_logs",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0011",
+            0.938
+          ]
+        ],
+        "verify_nudged": true,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0023",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The application's database connection is failing consistently due to a refused connection to the database server.",
+        "evidence": [
+          "29x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "29x INFO:     <client> - \"GET /inventory.html HTTP/1.1\" 500 Internal Server Error",
+          "1x INFO:     <client> - \"GET /healthz HTTP/1.1\" 503 Service Unavailable"
+        ]
+      },
+      "usage": {
+        "seconds": 1240.19,
+        "prompt_tokens": 18762,
+        "output_tokens": 350,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "search_logs",
+          "search_logs",
+          "search_logs",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0012",
+            0.938
+          ]
+        ],
+        "verify_nudged": false,
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0024",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The PostgreSQL database is not running or is unreachable, causing the application to fail and the tests to fail due to connection issues.",
+        "evidence": [
+          "29x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "INFO: <client> - \"GET /inventory.html HTTP/1.1\" 500 Internal Server Error",
+          "INFO: <client> - \"GET /healthz HTTP/1.1\" 503 Service Unavailable"
+        ]
+      },
+      "usage": {
+        "seconds": 1329.1299999999999,
+        "prompt_tokens": 17658,
+        "output_tokens": 415,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "search_logs",
+          "search_logs",
+          "search_logs",
+          "get_diff"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0012",
+            0.938
+          ]
+        ],
+        "verify_nudged": false,
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    }
+  ]
+}

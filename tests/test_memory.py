@@ -39,7 +39,7 @@ class MemoryTests(unittest.TestCase):
             lab = label(case_id)
             m = self.memory.excluding(lab["scenario"])
             model = ScriptedModel([call("search_history")], [call("finish")], FINAL)
-            agent.investigate(load(V2 / case_id), model, memory=m)
+            agent.investigate(load(V2 / case_id), model, memory=m, memory_first=True)
             sent = json.dumps([r["messages"] for r in model.requests])
             self.assertNotIn(lab["root_cause"], sent, case_id)
             self.assertNotIn(lab["scenario"], sent, case_id)
@@ -52,7 +52,7 @@ class MemoryTests(unittest.TestCase):
         agent.investigate(load(V2 / "case-0101"), without)
         self.assertNotIn("Similar past failures", json.dumps(without.requests))
         with_mem = ScriptedModel([call("finish")], [call("finish")], FINAL)  # first finish is refused
-        _, usage = agent.investigate(load(V2 / "case-0101"), with_mem, memory=self.memory)
+        _, usage = agent.investigate(load(V2 / "case-0101"), with_mem, memory=self.memory, memory_first=True)
         self.assertIn("not answers to copy", with_mem.requests[-1]["messages"][-1]["content"])
         self.assertEqual(usage["memory_shown"][0][0], "case-0101")
 
@@ -71,7 +71,7 @@ class MemoryTests(unittest.TestCase):
     def test_finishing_unchecked_after_a_match_is_refused_once(self):
         model = ScriptedModel([call("finish")], [call("get_rerun_result")], [call("finish")], FINAL)
         trace = []
-        _, usage = agent.investigate(load(V2 / "case-0101"), model, trace, memory=self.memory)
+        _, usage = agent.investigate(load(V2 / "case-0101"), model, trace, memory=self.memory, memory_first=True)
         self.assertTrue(usage["verify_nudged"])
         self.assertEqual(usage["tool_calls"], 1)
         refusal = [m for m in model.requests[1]["messages"] if m["role"] == "tool"]
@@ -80,13 +80,13 @@ class MemoryTests(unittest.TestCase):
 
     def test_refused_only_once(self):
         model = ScriptedModel([call("finish")], [call("finish")], FINAL)
-        _, usage = agent.investigate(load(V2 / "case-0101"), model, memory=self.memory)
+        _, usage = agent.investigate(load(V2 / "case-0101"), model, memory=self.memory, memory_first=True)
         self.assertEqual((usage["verify_nudged"], usage["tool_calls"]), (True, 0))
 
     def test_no_refusal_without_a_match_or_after_checking(self):
         strict = mem.Memory(self.memory.retriever, threshold=1.01)  # nothing shown
-        _, usage = agent.investigate(load(V2 / "case-0101"), ScriptedModel([call("finish")], FINAL), memory=strict)
+        _, usage = agent.investigate(load(V2 / "case-0101"), ScriptedModel([call("finish")], FINAL), memory=strict, memory_first=True)
         self.assertFalse(usage["verify_nudged"])
         checked = ScriptedModel([call("get_rerun_result")], [call("finish")], FINAL)
-        _, usage = agent.investigate(load(V2 / "case-0101"), checked, memory=self.memory)
+        _, usage = agent.investigate(load(V2 / "case-0101"), checked, memory=self.memory, memory_first=True)
         self.assertFalse(usage["verify_nudged"])

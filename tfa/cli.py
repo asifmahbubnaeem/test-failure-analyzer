@@ -49,7 +49,12 @@ def render(verdict: dict | None, usage: dict | None, case, model: str, note: str
         f"Look at: {WHO.get(verdict['category'], 'the failing tests')}. "
         f"{failed} test{'s' if failed != 1 else ''} failed; model confidence {verdict['confidence']:.0%}.", "",
     ]
-    if usage and usage.get("needs_review"):
+    if usage and usage.get("memory_reconciled"):
+        r = usage["memory_reconciled"]
+        lines += [f"> **Needs review:** a similar past failure was resolved as a {LABELS[r['past']].lower()}, "
+                  f"while this investigation found a {LABELS[r['own']].lower()}. After weighing both against "
+                  f"this run, the verdict is: {LABELS[r['final']].lower()}. Check which before acting.", ""]
+    elif usage and usage.get("needs_review") and usage.get("root_cause_category") in LABELS:
         lines += [f"> **Needs review:** the root cause reads like a {LABELS[usage['root_cause_category']].lower()}, "
                   f"but the verdict says {LABELS[verdict['category']].lower()}. Check which before acting.", ""]
     if verdict.get("evidence"):
@@ -57,8 +62,9 @@ def render(verdict: dict | None, usage: dict | None, case, model: str, note: str
     details = []
     if usage:
         if usage.get("memory_shown"):
+            agree = {True: ", agrees", False: ", disagrees"}.get(usage.get("memory_agrees"), "")
             details.append("similar past failure on record: " + ", ".join(
-                f"{rid} (similarity {score:.2f})" for rid, score in usage["memory_shown"]))
+                f"{rid} (similarity {score:.2f})" for rid, score in usage["memory_shown"]) + agree)
         if usage.get("guardrails"):
             details.append("rules applied: " + ", ".join(usage["guardrails"]))
         details.append(f"{usage.get('tool_calls', 0)} tool calls, {usage.get('seconds', 0):.0f} s")

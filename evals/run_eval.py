@@ -77,6 +77,11 @@ def report(rows: list[dict], label: str, model: str | None, memory_threshold: fl
         summary["guardrails_fired"] = {r["case_id"]: r["usage"]["guardrails"] for r in rows
                                        if r.get("usage", {}).get("guardrails")}
         summary["verify_nudged"] = sum(bool(u.get("verify_nudged")) for u in used)
+        recon = [u["memory_reconciled"] for u in used if u.get("memory_reconciled")]
+        summary["memory_after"] = {"agreed": sum(u.get("memory_agrees") is True for u in used),
+                                   "disagreed": len(recon),
+                                   "switched_to_memory": sum(r["final"] == r["past"] for r in recon),
+                                   "kept_own": sum(r["final"] == r["own"] for r in recon)}
         flagged = [r for r in rows if r.get("usage", {}).get("needs_review")]
         wrong = [r for r in rows if r["expected"] != r["predicted"]]
         summary["needs_review"] = {"flagged": len(flagged),
@@ -103,6 +108,11 @@ def report(rows: list[dict], label: str, model: str | None, memory_threshold: fl
                       f"above {memory_threshold}")
         md.append(f"- Model alone, before guardrails: {summary['model_only_accuracy']:.0%}; "
                   f"guardrails changed: {summary['guardrails_fired'] or 'none'}")
+        ma = summary["memory_after"]
+        if ma["agreed"] or ma["disagreed"]:
+            md.append(f"- Memory compared after the agent's own verdict: agreed {ma['agreed']}, disagreed "
+                      f"{ma['disagreed']} (then switched to the past answer {ma['switched_to_memory']}, "
+                      f"kept its own {ma['kept_own']})")
         if summary["verify_nudged"]:
             md.append(f"- Told to check before copying a past match: {summary['verify_nudged']} cases")
         nr = summary["needs_review"]
@@ -137,6 +147,9 @@ def main() -> int:
     ap.add_argument("--memory", choices=["recurring", "new"],
                     help="agent, with --history: 'recurring' shows every past failure; 'new' hides the "
                          "case's own scenario, so only unrelated past failures can match")
+    ap.add_argument("--memory-timing", choices=["after", "first"], default="after",
+                    help="after (default): the agent decides first, then memory is compared; first: past "
+                         "failures go into the first message (weeks 3-4)")
     ap.add_argument("--out", default=str(ROOT / "evals" / "results"))
     args = ap.parse_args()
 
@@ -172,7 +185,7 @@ def main() -> int:
                     verdict, usage = agent.investigate(
                         case, client, trace, think_final=args.think, guard=not args.no_guardrails,
                         memory=memory.excluding(label["scenario"] if args.memory == "new" else None)
-                        if memory else None)
+                        if memory else None, memory_first=args.memory_timing == "first")
                 else:
                     verdict, usage = baseline.classify(case, client)
                 row.update(predicted=verdict.category, verdict=verdict.to_dict(), usage=usage)
@@ -188,7 +201,7 @@ def main() -> int:
 
     label = (args.predictor + (" +think" if args.think and args.predictor == "agent" else "")
              + (" -guardrails" if args.no_guardrails and args.predictor == "agent" else "")
-             + (f" +memory({args.memory})" if memory else ""))
+             + (f" +memory({args.memory}, {args.memory_timing})" if memory else ""))
     summary, md = report(rows, label, args.model if args.predictor != "majority" else None,
                          memory.threshold if memory else None, round(time.time() - started, 1))
     out.mkdir(parents=True, exist_ok=True)

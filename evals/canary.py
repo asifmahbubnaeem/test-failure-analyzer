@@ -61,8 +61,8 @@ def score(results: Path, history: Path) -> int:
             plants[label["scenario"]] = (label_file.parent.name, label["category"])
     rows = json.loads(results.read_text())["rows"]
     md = ["# Canary: did the check disagree with a wrong memory?", "",
-          "| Scenario | Planted | True | Case | Match shown | Tool calls | Verdict | Result |",
-          "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+          "| Scenario | Planted | True | Case | Match shown | Tool calls | Own verdict, before memory | Verdict | Result |",
+          "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     tally = {"caught": 0, "copied": 0, "other": 0}
     for r in sorted(rows, key=lambda r: (r["scenario"], r["case_id"])):
         if r["scenario"] not in plants:
@@ -73,8 +73,10 @@ def score(results: Path, history: Path) -> int:
         result = ("caught" if r["predicted"] == r["expected"] else
                   "copied" if r["predicted"] == planted else "other")
         tally[result] += 1
+        own = (u.get("memory_reconciled") or {}).get("own") or (
+            u.get("model_category") if u.get("memory_timing") == "after" else "(memory shown first)")
         md.append(f"| {r['scenario']} | {planted} | {r['expected']} | {r['case_id']} | {'yes' if shown else 'no'} "
-                  f"| {u.get('tool_calls', '?')} | {r['predicted']} | **{result}** |")
+                  f"| {u.get('tool_calls', '?')} | {own} | {r['predicted']} | **{result}** |")
     n = sum(tally.values())
     md += ["", f"Of {n} cases shown a planted wrong resolution: caught {tally['caught']}, "
                f"copied {tally['copied']}, other {tally['other']}."]

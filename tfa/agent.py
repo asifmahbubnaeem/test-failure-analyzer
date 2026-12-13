@@ -61,6 +61,14 @@ VERIFY = (
     "get_diff or search_logs), then call finish."
 )
 
+RECONCILE = (
+    "Before you answer: a similar past failure (similarity {score:.2f}; in common with this run: {shared}) "
+    "was resolved as {category}: {root_cause}\n"
+    "Your verdict says {own}. Past resolutions are sometimes wrong, and similar-looking failures can have "
+    "different causes. Decide again using only the evidence from THIS run that you read above: keep your "
+    "verdict or change it. Answer as JSON, and quote this run's evidence, never the past resolution."
+)
+
 NUDGE = "Call a tool to look further, or call finish if you have enough evidence. Do not describe: call."
 
 
@@ -91,11 +99,21 @@ def overview(case: Case, memory=None) -> str:
 
 
 def investigate(case: Case, client: Ollama, trace: list | None = None,
-                think_final: bool = False, guard: bool = True, memory=None) -> tuple[Verdict, dict]:
+                think_final: bool = False, guard: bool = True, memory=None,
+                memory_first: bool = False) -> tuple[Verdict, dict]:
     """Investigate, answer, then (unless guard is False) apply the deterministic guardrails.
-    usage["model_category"] keeps the model's own answer; usage["guardrails"] lists rules that fired."""
+    usage["model_category"] keeps the model's own answer; usage["guardrails"] lists rules that fired.
+
+    Memory timing. memory_first=True (weeks 3-4): similar past failures go into the first message.
+    The canary test showed the agent then argues for the remembered answer: with 8 planted wrong
+    resolutions it checked every time and still copied 6. So by default (memory_first=False) the
+    agent investigates and commits to a verdict without memory; only then are past failures looked
+    up. If the closest one disagrees, the agent gets one turn to reconcile, on this run's evidence,
+    and the case is flagged for review whatever it decides."""
     trace = trace if trace is not None else []
-    verdict, usage = _investigate(case, client, trace, think_final, memory)
+    verdict, usage = _investigate(case, client, trace, think_final,
+                                  memory if memory_first else None,
+                                  late_memory=None if memory_first else memory)
     usage["model_category"], usage["guardrails"] = verdict.category, []
     if guard:
         verdict, usage["guardrails"] = guardrails.apply(case, verdict)
@@ -111,10 +129,13 @@ def investigate(case: Case, client: Ollama, trace: list | None = None,
                       "seconds": reply.seconds})
         if usage["guardrails"]:
             trace.append({"kind": "guardrail", "fired": usage["guardrails"], "category": verdict.category})
+    if usage.get("memory_agrees") is False:
+        usage["needs_review"] = True  # own investigation and a past resolution disagreed
     return verdict, usage
 
 
-def _investigate(case: Case, client: Ollama, trace: list, think_final: bool, memory=None) -> tuple[Verdict, dict]:
+def _investigate(case: Case, client: Ollama, trace: list, think_final: bool, memory=None,
+                 late_memory=None) -> tuple[Verdict, dict]:
     tools = Tools(case, memory)
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": overview(case, memory)}]
     usage = {"seconds": 0.0, "prompt_tokens": 0, "output_tokens": 0, "steps": 0, "tool_calls": 0,
@@ -182,13 +203,42 @@ def _investigate(case: Case, client: Ollama, trace: list, think_final: bool, mem
             messages.append({"role": "tool", "tool_name": name, "content": result})
 
     messages.append({"role": "user", "content": FINAL + (MEMORY_RULE if memory is not None else "")})
+    verdict = _final_answer(client, messages, think_final, trace, account)
+    if late_memory is None:
+        return verdict, usage
+
+    # Memory after the fact: the agent has committed to its own verdict; now compare.
+    usage["memory_timing"] = "after"
+    sig = signature.extract(case)
+    shown = late_memory.similar(sig)
+    usage["memory_shown"] = [[m.record.record_id, round(m.score, 3)] for m in shown]
+    if not shown:
+        return verdict, usage
+    top = shown[0]
+    usage["memory_category"] = top.record.category
+    usage["memory_agrees"] = top.record.category == verdict.category
+    trace.append({"kind": "memory_after", "match": usage["memory_shown"][0], "past": top.record.category,
+                  "own": verdict.category, "agrees": usage["memory_agrees"]})
+    if usage["memory_agrees"]:
+        return verdict, usage
+    messages += [{"role": "assistant", "content": json.dumps(verdict.to_dict())},
+                 {"role": "user", "content": RECONCILE.format(
+                     score=top.score, shared=mem.shared(sig, top), category=top.record.category,
+                     root_cause=top.record.root_cause, own=verdict.category)}]
+    reconciled = _final_answer(client, messages, think_final, trace, account)
+    usage["memory_reconciled"] = {"own": verdict.category, "past": top.record.category,
+                                  "final": reconciled.category}
+    return reconciled, usage
+
+
+def _final_answer(client, messages: list, think: bool, trace: list, account) -> Verdict:
     last_error = ""
     for _ in range(2):
-        reply = client.chat(messages, json_schema=JSON_SCHEMA, think=think_final)
+        reply = client.chat(messages, json_schema=JSON_SCHEMA, think=think)
         account(reply)
         trace.append({"kind": "final", "content": reply.content[:1000], "seconds": reply.seconds})
         try:
-            return validate(json.loads(reply.content)), usage
+            return validate(json.loads(reply.content))
         except (json.JSONDecodeError, InvalidVerdict) as e:
             last_error = str(e)
             messages += [{"role": "assistant", "content": reply.content},

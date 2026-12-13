@@ -87,3 +87,15 @@ class AnalyzeTests(unittest.TestCase):
         model = ScriptedModel([call("get_rerun_result")], [call("finish")], VERDICT, root="environment")
         _, out = run([*files("case-0103"), "--history", str(V2)], model)
         self.assertIn("similar past failure on record: case-0103", out)
+
+
+class MemoryAfterRenderTests(unittest.TestCase):
+    def test_disagreement_is_explained(self):
+        from tests.test_memory_after import answer
+        case = load(V2 / "case-0101")
+        usage = {"memory_reconciled": {"own": "test_bug", "past": "product_bug", "final": "test_bug"},
+                 "needs_review": True, "memory_shown": [["hist-x", 0.93]], "memory_agrees": False,
+                 "tool_calls": 2, "seconds": 100}
+        text = cli.render(json.loads(answer("test_bug")), usage, case, "qwen3:8b")
+        self.assertIn("resolved as a product bug, while this investigation found a test bug", text)
+        self.assertIn("hist-x (similarity 0.93), disagrees", text)
