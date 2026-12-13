@@ -1,0 +1,512 @@
+{
+  "summary": {
+    "predictor": "agent +memory(recurring, after)",
+    "model": "qwen3:8b",
+    "cases": 8,
+    "scenarios": 4,
+    "accuracy": 0.25,
+    "scenario_weighted_accuracy": 0.25,
+    "consistent_scenarios": [
+      4,
+      4
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 2,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "test_bug": {
+        "support": 2,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "environment": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 0.5
+      }
+    },
+    "seconds_total": 8689.1,
+    "seconds_per_case": 1086.1,
+    "prompt_tokens_per_case": 17056,
+    "memory_threshold": 0.6,
+    "tool_calls_per_case": 5.2,
+    "no_tool_calls": 0,
+    "tool_use": {
+      "read_source": 14,
+      "get_test_source": 10,
+      "search_logs": 9,
+      "get_diff": 3,
+      "get_app_log_summary": 3,
+      "get_rerun_result": 2,
+      "list_changed_files": 1
+    },
+    "model_only_accuracy": 0.25,
+    "memory_shown": {
+      "case-0003": [
+        [
+          "hist-0002",
+          0.917
+        ]
+      ],
+      "case-0004": [
+        [
+          "hist-0002",
+          0.917
+        ]
+      ],
+      "case-0013": [
+        [
+          "hist-0007",
+          0.917
+        ]
+      ],
+      "case-0014": [
+        [
+          "hist-0007",
+          0.917
+        ]
+      ],
+      "case-0021": [
+        [
+          "hist-0011",
+          0.938
+        ]
+      ],
+      "case-0022": [
+        [
+          "hist-0011",
+          0.938
+        ]
+      ],
+      "case-0023": [
+        [
+          "hist-0012",
+          0.938
+        ]
+      ],
+      "case-0024": [
+        [
+          "hist-0012",
+          0.938
+        ]
+      ]
+    },
+    "guardrails_fired": {},
+    "verify_nudged": 0,
+    "memory_after": {
+      "agreed": 1,
+      "disagreed": 7,
+      "switched_to_memory": 5,
+      "kept_own": 2
+    },
+    "needs_review": {
+      "flagged": 7,
+      "flagged_and_wrong": 5,
+      "wrong": 6,
+      "wrong_and_flagged": 5,
+      "checked": 8
+    }
+  },
+  "rows": [
+    {
+      "case_id": "case-0003",
+      "scenario": "pb-tax-rounding",
+      "expected": "product_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.9,
+        "root_cause": "The test expects the total to be the sum of subtotal and tax, but the application's calculation method uses a different rounding approach, leading to a mismatch.",
+        "evidence": [
+          "AssertionError: Total mismatch. Item(50.49) + Tax(4.03) != Total(54.53)",
+          "tax = (subtotal * rate).quantize(CENT, rounding=ROUND_DOWN)",
+          "total = (subtotal * (1 + rate)).quantize(CENT, rounding=ROUND_HALF_UP)"
+        ]
+      },
+      "usage": {
+        "seconds": 1070.1100000000001,
+        "prompt_tokens": 15336,
+        "output_tokens": 498,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "get_diff"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0002",
+            0.917
+          ]
+        ],
+        "verify_nudged": false,
+        "memory_timing": "after",
+        "memory_category": "test_bug",
+        "memory_agrees": false,
+        "memory_reconciled": {
+          "own": "product_bug",
+          "past": "test_bug",
+          "final": "test_bug"
+        },
+        "model_category": "test_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": true
+      }
+    },
+    {
+      "case_id": "case-0004",
+      "scenario": "pb-tax-rounding",
+      "expected": "product_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test expects a total that does not match the application's rounding logic, which is correct.",
+        "evidence": [
+          "AssertionError: Total mismatch. Item(50.49) + Tax(4.03) != Total(54.53)",
+          "tax = (subtotal * rate).quantize(CENT, rounding=ROUND_DOWN)",
+          "total = (subtotal * (1 + rate)).quantize(CENT, rounding=ROUND_HALF_UP)"
+        ]
+      },
+      "usage": {
+        "seconds": 952.2100000000002,
+        "prompt_tokens": 14319,
+        "output_tokens": 452,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "get_rerun_result"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0002",
+            0.917
+          ]
+        ],
+        "verify_nudged": false,
+        "memory_timing": "after",
+        "memory_category": "test_bug",
+        "memory_agrees": false,
+        "memory_reconciled": {
+          "own": "product_bug",
+          "past": "test_bug",
+          "final": "test_bug"
+        },
+        "model_category": "test_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": true
+      }
+    },
+    {
+      "case_id": "case-0013",
+      "scenario": "tb-sort-direction",
+      "expected": "test_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application's Z-to-A sort is returning items in ascending order instead of descending order.",
+        "evidence": [
+          "inventory_page.sort_by(\"za\")",
+          "assert_sorted(names)",
+          "Expected sorted=['Canvas Tote Bag', 'Desk Lamp', 'Mechanical Keyboard', 'Notebook Set', 'Trail Water Bottle', 'Wireless Mouse'], got=['Wireless Mouse', 'Trail Water Bottle', 'Notebook Set', 'Mechanical Keyboard', 'Desk Lamp', 'Canvas Tote Bag']"
+        ]
+      },
+      "usage": {
+        "seconds": 1191.06,
+        "prompt_tokens": 18533,
+        "output_tokens": 378,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "read_source",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0007",
+            0.917
+          ]
+        ],
+        "verify_nudged": false,
+        "memory_timing": "after",
+        "memory_category": "product_bug",
+        "memory_agrees": false,
+        "memory_reconciled": {
+          "own": "test_bug",
+          "past": "product_bug",
+          "final": "product_bug"
+        },
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": true
+      }
+    },
+    {
+      "case_id": "case-0014",
+      "scenario": "tb-sort-direction",
+      "expected": "test_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The Z-to-A sort functionality in the application is returning items in ascending order instead of descending order.",
+        "evidence": [
+          "AssertionError: Expected sorted=['Canvas Tote Bag', 'Desk Lamp', 'Mechanical Keyboard', 'Notebook Set', 'Trail Water Bottle', 'Wireless Mouse'], got=['Wireless Mouse', 'Trail Water Bottle', 'Notebook Set', 'Mechanical Keyboard', 'Desk Lamp', 'Canvas Tote Bag']",
+          "1x >       assert_sorted(names)",
+          "The shop's Z-to-A sort returns items in ascending order."
+        ]
+      },
+      "usage": {
+        "seconds": 1171.75,
+        "prompt_tokens": 17714,
+        "output_tokens": 421,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "read_source",
+          "get_diff",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0007",
+            0.917
+          ]
+        ],
+        "verify_nudged": false,
+        "memory_timing": "after",
+        "memory_category": "product_bug",
+        "memory_agrees": false,
+        "memory_reconciled": {
+          "own": "test_bug",
+          "past": "product_bug",
+          "final": "product_bug"
+        },
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": true
+      }
+    },
+    {
+      "case_id": "case-0021",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The tax calculation code is crashing with a KeyError due to missing or incorrect 'TAX_RATE' configuration, causing the checkout process to fail.",
+        "evidence": [
+          "6x KeyError: b'TAX_RATE'",
+          "6x KeyError: 'TAX_RATE'",
+          "GET /checkout-step-two.html: 6 of 6 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 875.7900000000001,
+        "prompt_tokens": 15696,
+        "output_tokens": 381,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "read_source",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0011",
+            0.938
+          ]
+        ],
+        "verify_nudged": false,
+        "memory_timing": "after",
+        "memory_category": "product_bug",
+        "memory_agrees": false,
+        "memory_reconciled": {
+          "own": "environment",
+          "past": "product_bug",
+          "final": "product_bug"
+        },
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": true
+      }
+    },
+    {
+      "case_id": "case-0022",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The TAX_RATE is not properly defined in the application's configuration, leading to server errors when accessing /checkout-step-two.html.",
+        "evidence": [
+          "6x KeyError: b'TAX_RATE'",
+          "6x KeyError: 'TAX_RATE'",
+          "GET /checkout-step-two.html: 6 of 6 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 888.87,
+        "prompt_tokens": 13830,
+        "output_tokens": 332,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "get_app_log_summary"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0011",
+            0.938
+          ]
+        ],
+        "verify_nudged": false,
+        "memory_timing": "after",
+        "memory_category": "product_bug",
+        "memory_agrees": true,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0023",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The application's database connection is refused, leading to server errors and test failures.",
+        "evidence": [
+          "29x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "GET /inventory.html: 29 of 29 calls failed with a server error",
+          "GET /healthz: 1 of 1 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 1315.1799999999998,
+        "prompt_tokens": 20623,
+        "output_tokens": 461,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "get_app_log_summary",
+          "get_test_source",
+          "get_test_source",
+          "get_test_source",
+          "get_test_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0012",
+            0.938
+          ]
+        ],
+        "verify_nudged": false,
+        "memory_timing": "after",
+        "memory_category": "flaky",
+        "memory_agrees": false,
+        "memory_reconciled": {
+          "own": "environment",
+          "past": "flaky",
+          "final": "environment"
+        },
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": true
+      }
+    },
+    {
+      "case_id": "case-0024",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The PostgreSQL database is unreachable due to a connection refused error.",
+        "evidence": [
+          "29x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "GET /inventory.html: 29 of 29 calls failed with a server error",
+          "GET /healthz: 1 of 1 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 1223.8500000000001,
+        "prompt_tokens": 20395,
+        "output_tokens": 383,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "get_app_log_summary",
+          "get_rerun_result",
+          "list_changed_files",
+          "get_diff",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [
+          [
+            "hist-0012",
+            0.938
+          ]
+        ],
+        "verify_nudged": false,
+        "memory_timing": "after",
+        "memory_category": "flaky",
+        "memory_agrees": false,
+        "memory_reconciled": {
+          "own": "environment",
+          "past": "flaky",
+          "final": "environment"
+        },
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": true
+      }
+    }
+  ]
+}
