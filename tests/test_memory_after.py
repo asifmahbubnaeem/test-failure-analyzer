@@ -52,9 +52,9 @@ class MemoryAfterTests(unittest.TestCase):
         self.assertNotIn("memory_reconciled", usage)
         self.assertEqual(len(model.requests), 2)  # the loop step and the final answer, nothing more
 
-    def test_disagreement_gets_one_reconcile_turn_and_a_review_flag(self):
+    def test_with_reconcile_on_a_disagreement_gets_one_turn_and_a_review_flag(self):
         model = ScriptedModel([call("finish")], FINAL, answer("test_bug"), root="test_bug")
-        verdict, usage = agent.investigate(load(CASE), model, memory=FakeMemory("product_bug"))
+        verdict, usage = agent.investigate(load(CASE), model, memory=FakeMemory("product_bug"), memory_reconcile=True)
         reconcile = model.requests[-1]["messages"][-1]["content"]
         self.assertIn("resolved as product_bug: the shop's sort is broken", reconcile)
         self.assertIn("Your verdict says test_bug", reconcile)
@@ -62,9 +62,9 @@ class MemoryAfterTests(unittest.TestCase):
         self.assertEqual(usage["memory_reconciled"], {"own": "test_bug", "past": "product_bug", "final": "test_bug"})
         self.assertTrue(usage["needs_review"])
 
-    def test_the_agent_may_change_its_mind(self):
+    def test_with_reconcile_on_the_agent_may_change_its_mind(self):
         model = ScriptedModel([call("finish")], FINAL, answer("product_bug"), root="product_bug")
-        verdict, usage = agent.investigate(load(CASE), model, memory=FakeMemory("product_bug"))
+        verdict, usage = agent.investigate(load(CASE), model, memory=FakeMemory("product_bug"), memory_reconcile=True)
         self.assertEqual((verdict.category, usage["memory_reconciled"]["final"]), ("product_bug", "product_bug"))
         self.assertTrue(usage["needs_review"])
 
@@ -83,3 +83,13 @@ class MemoryAfterTests(unittest.TestCase):
         _, usage = agent.investigate(load(CASE), model, memory=FakeMemory("test_bug"))
         self.assertFalse(usage["verify_nudged"])
         self.assertEqual(Tools.MEMORY_TOOLS, {"search_history"})
+
+    def test_by_default_a_disagreement_keeps_the_own_verdict_and_flags_it(self):
+        model = ScriptedModel([call("finish")], FINAL, root="test_bug")
+        verdict, usage = agent.investigate(load(CASE), model, memory=FakeMemory("product_bug"))
+        self.assertEqual(verdict.category, "test_bug")
+        self.assertEqual(usage["memory_conflict"], {"own": "test_bug", "past": "product_bug"})
+        self.assertNotIn("memory_reconciled", usage)
+        self.assertTrue(usage["needs_review"])
+        self.assertEqual(len(model.requests), 2)  # no extra turn
+        self.assertNotIn("Past resolutions are sometimes wrong", json.dumps(model.requests))

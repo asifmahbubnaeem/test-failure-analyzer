@@ -49,7 +49,12 @@ def render(verdict: dict | None, usage: dict | None, case, model: str, note: str
         f"Look at: {WHO.get(verdict['category'], 'the failing tests')}. "
         f"{failed} test{'s' if failed != 1 else ''} failed; model confidence {verdict['confidence']:.0%}.", "",
     ]
-    if usage and usage.get("memory_reconciled"):
+    if usage and usage.get("memory_conflict") and not usage.get("memory_reconciled"):
+        c = usage["memory_conflict"]
+        lines += [f"> **Needs review:** this investigation found a {LABELS[c['own']].lower()}, but a similar past "
+                  f"failure was resolved as a {LABELS[c['past']].lower()}. One of them is wrong; check which "
+                  "before acting.", ""]
+    elif usage and usage.get("memory_reconciled"):
         r = usage["memory_reconciled"]
         lines += [f"> **Needs review:** a similar past failure was resolved as a {LABELS[r['past']].lower()}, "
                   f"while this investigation found a {LABELS[r['own']].lower()}. After weighing both against "

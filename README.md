@@ -16,8 +16,8 @@ On 24 labelled failures:
 | One-prompt baseline | 50% |
 | Agent (week 2) | 75% |
 | Agent with memory, failure not seen before | 83% |
-| Agent with memory, failure seen before | 100% |
-| ...and made to check the remembered answer (week 4) | 100%, with no answer copied unchecked |
+| Agent with memory shown first, failure seen before (weeks 3-4) | 100%, but it copied a planted wrong memory in 6 of 8 cases |
+| **Agent now: decides first, memory only flags a disagreement** | **83%**, and on correct history every wrong verdict is flagged; 7 of 8 right with wrong memories |
 
 24 cases from 12 scenarios is a small set. The agent's gain over the baseline (10 cases it gets
 right that the baseline misses, 4 the other way) gives an exact McNemar p of about 0.18, and the
@@ -233,6 +233,40 @@ and nothing was flagged.
 New-failure mode was not rerun: no match is shown there, so verify-before-copy never acts, and the
 flag does not change verdicts.
 
+## Results, week 6 (in progress): what if a memory is wrong?
+
+Readers of the week 4 write-up pointed out that a check which can't disagree is just a receipt: in
+week 4 every memory was correct, so every check agreed. So I planted wrong, plausible resolutions
+for four scenarios in a copy of the history (`evals/canary.py`), one of each kind of mistake a team
+might file, and ran their 8 cases with the past match shown to the agent:
+
+| Memory timing | Right | Copied the planted lie | Flagged for review |
+| --- | --- | --- | --- |
+| Shown first, checked before answering (week 4) | 2 of 8 | 6 | 1 |
+| Agent decides first, then may reconcile with memory | 2 of 8 | 6 (switched 5 correct answers to the lie) | 7 |
+| **Agent decides first, its verdict stands, memory only flags** | **7 of 8** | 1 | 7 |
+
+The traces show motivated reasoning, not missing evidence. Shown "resolved as a test bug", the
+agent read the `ROUND_DOWN` line that caused the bug and still argued for a test bug. Shown
+"resolved as a product bug", it read the diff where the test's assertion had been edited and
+explained it away. Investigating first worked: its own verdict was right in 7 of 8. Weighing memory
+afterwards undid it.
+
+So memory no longer changes an answer. The agent investigates without it; then the closest past
+failure is compared, and a disagreement flags the case ("this investigation found X; a similar past
+failure was resolved as Y; check which"). On the normal, correct history this keeps the agent's
+own accuracy (20 of 24, from new-failure mode) and flags exactly its 4 wrong verdicts and nothing
+else. Both numbers for the default come from recorded runs, not a new one. Copying gave 100% on
+correct history; that 100% was memory doing the work, and it broke as soon as a memory was wrong.
+
+```sh
+python3 evals/canary.py make --history ../tfa-failure-lab/history --out evals/canary-history
+python3 evals/run_eval.py --cases ../tfa-failure-lab/cases --predictor agent \
+  --history evals/canary-history --memory recurring --only <the cases it prints>
+python3 evals/canary.py score evals/results/<that run>.json --history evals/canary-history
+# --memory-timing first, or --memory-reconcile: the earlier behaviours, for comparison
+```
+
 ## Run it
 
 Python 3.11+, standard library only. The baseline and the agent need [Ollama](https://ollama.com)
@@ -285,10 +319,11 @@ python3 -m unittest discover -s tests -t .
 | `tfa/signature.py` | A failure's signature, built by code, with run-to-run noise normalised away |
 | `tfa/history.py` | Resolved past failures: signature + resolution |
 | `tfa/retrieve.py` | Keyword (per-part similarity), embedding and hybrid retrievers |
-| `tfa/memory.py` | What the agent is shown: matches above the cut-off, and what they share with this run |
+| `tfa/memory.py` | Past matches above the cut-off, and what they share with this run |
 | `evals/run_eval.py` | Runs a predictor over labelled cases: accuracy, consistency, per-category scores, confusion matrix |
 | `evals/retrieval_eval.py` | Scores retrievers without the model |
 | `evals/merge_results.py` | Merges a run split into parts |
 | `evals/run_acts.py` | Runs a whole eval as resumable acts, committing each part |
 | `evals/replay_root_check.py` | Replays the root-cause check on recorded verdicts |
+| `evals/canary.py` | Plants wrong resolutions in a copy of the history, and scores caught vs copied |
 | `action.yml`, `tfa/cli.py` | The GitHub Action, and the `python -m tfa analyze` command it runs |

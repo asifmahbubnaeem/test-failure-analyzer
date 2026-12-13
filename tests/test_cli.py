@@ -99,3 +99,11 @@ class MemoryAfterRenderTests(unittest.TestCase):
         text = cli.render(json.loads(answer("test_bug")), usage, case, "qwen3:8b")
         self.assertIn("resolved as a product bug, while this investigation found a test bug", text)
         self.assertIn("hist-x (similarity 0.93), disagrees", text)
+
+    def test_conflict_without_reconcile_is_explained(self):
+        from tests.test_memory_after import answer
+        usage = {"memory_conflict": {"own": "test_bug", "past": "product_bug"}, "needs_review": True,
+                 "memory_shown": [["hist-x", 0.93]], "memory_agrees": False, "tool_calls": 2, "seconds": 100}
+        text = cli.render(json.loads(answer("test_bug")), usage, load(V2 / "case-0101"), "qwen3:8b")
+        self.assertIn("this investigation found a test bug, but a similar past failure was resolved as a product bug", text)
+        self.assertIn("**Test bug**", text)

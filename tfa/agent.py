@@ -100,7 +100,7 @@ def overview(case: Case, memory=None) -> str:
 
 def investigate(case: Case, client: Ollama, trace: list | None = None,
                 think_final: bool = False, guard: bool = True, memory=None,
-                memory_first: bool = False) -> tuple[Verdict, dict]:
+                memory_first: bool = False, memory_reconcile: bool = False) -> tuple[Verdict, dict]:
     """Investigate, answer, then (unless guard is False) apply the deterministic guardrails.
     usage["model_category"] keeps the model's own answer; usage["guardrails"] lists rules that fired.
 
@@ -108,12 +108,14 @@ def investigate(case: Case, client: Ollama, trace: list | None = None,
     The canary test showed the agent then argues for the remembered answer: with 8 planted wrong
     resolutions it checked every time and still copied 6. So by default (memory_first=False) the
     agent investigates and commits to a verdict without memory; only then are past failures looked
-    up. If the closest one disagrees, the agent gets one turn to reconcile, on this run's evidence,
-    and the case is flagged for review whatever it decides."""
+    up. If the closest one disagrees, the agent's own verdict stands and the case is flagged for a
+    person to review. A second canary run gave the agent one turn to reconcile instead
+    (memory_reconcile=True): its own verdict had been right in 7 of 8, and it switched 5 of those to
+    the planted lie. So memory raises a flag; it never changes the answer."""
     trace = trace if trace is not None else []
     verdict, usage = _investigate(case, client, trace, think_final,
                                   memory if memory_first else None,
-                                  late_memory=None if memory_first else memory)
+                                  late_memory=None if memory_first else memory, reconcile=memory_reconcile)
     usage["model_category"], usage["guardrails"] = verdict.category, []
     if guard:
         verdict, usage["guardrails"] = guardrails.apply(case, verdict)
@@ -135,7 +137,7 @@ def investigate(case: Case, client: Ollama, trace: list | None = None,
 
 
 def _investigate(case: Case, client: Ollama, trace: list, think_final: bool, memory=None,
-                 late_memory=None) -> tuple[Verdict, dict]:
+                 late_memory=None, reconcile: bool = False) -> tuple[Verdict, dict]:
     tools = Tools(case, memory)
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": overview(case, memory)}]
     usage = {"seconds": 0.0, "prompt_tokens": 0, "output_tokens": 0, "steps": 0, "tool_calls": 0,
@@ -220,6 +222,9 @@ def _investigate(case: Case, client: Ollama, trace: list, think_final: bool, mem
     trace.append({"kind": "memory_after", "match": usage["memory_shown"][0], "past": top.record.category,
                   "own": verdict.category, "agrees": usage["memory_agrees"]})
     if usage["memory_agrees"]:
+        return verdict, usage
+    usage["memory_conflict"] = {"own": verdict.category, "past": top.record.category}
+    if not reconcile:
         return verdict, usage
     messages += [{"role": "assistant", "content": json.dumps(verdict.to_dict())},
                  {"role": "user", "content": RECONCILE.format(

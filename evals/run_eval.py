@@ -79,7 +79,7 @@ def report(rows: list[dict], label: str, model: str | None, memory_threshold: fl
         summary["verify_nudged"] = sum(bool(u.get("verify_nudged")) for u in used)
         recon = [u["memory_reconciled"] for u in used if u.get("memory_reconciled")]
         summary["memory_after"] = {"agreed": sum(u.get("memory_agrees") is True for u in used),
-                                   "disagreed": len(recon),
+                                   "disagreed": sum(u.get("memory_agrees") is False for u in used),
                                    "switched_to_memory": sum(r["final"] == r["past"] for r in recon),
                                    "kept_own": sum(r["final"] == r["own"] for r in recon)}
         flagged = [r for r in rows if r.get("usage", {}).get("needs_review")]
@@ -111,8 +111,9 @@ def report(rows: list[dict], label: str, model: str | None, memory_threshold: fl
         ma = summary["memory_after"]
         if ma["agreed"] or ma["disagreed"]:
             md.append(f"- Memory compared after the agent's own verdict: agreed {ma['agreed']}, disagreed "
-                      f"{ma['disagreed']} (then switched to the past answer {ma['switched_to_memory']}, "
-                      f"kept its own {ma['kept_own']})")
+                      f"{ma['disagreed']}" + (f" (given a turn to reconcile: switched to the past answer "
+                                              f"{ma['switched_to_memory']}, kept its own {ma['kept_own']})"
+                                              if recon else " (own verdict kept, flagged for review)"))
         if summary["verify_nudged"]:
             md.append(f"- Told to check before copying a past match: {summary['verify_nudged']} cases")
         nr = summary["needs_review"]
@@ -150,6 +151,9 @@ def main() -> int:
     ap.add_argument("--memory-timing", choices=["after", "first"], default="after",
                     help="after (default): the agent decides first, then memory is compared; first: past "
                          "failures go into the first message (weeks 3-4)")
+    ap.add_argument("--memory-reconcile", action="store_true",
+                    help="with --memory-timing after: on a disagreement, give the agent one turn to change "
+                         "its verdict (the default keeps its own verdict and flags the case)")
     ap.add_argument("--out", default=str(ROOT / "evals" / "results"))
     args = ap.parse_args()
 
@@ -185,7 +189,8 @@ def main() -> int:
                     verdict, usage = agent.investigate(
                         case, client, trace, think_final=args.think, guard=not args.no_guardrails,
                         memory=memory.excluding(label["scenario"] if args.memory == "new" else None)
-                        if memory else None, memory_first=args.memory_timing == "first")
+                        if memory else None, memory_first=args.memory_timing == "first",
+                        memory_reconcile=args.memory_reconcile)
                 else:
                     verdict, usage = baseline.classify(case, client)
                 row.update(predicted=verdict.category, verdict=verdict.to_dict(), usage=usage)
@@ -201,7 +206,8 @@ def main() -> int:
 
     label = (args.predictor + (" +think" if args.think and args.predictor == "agent" else "")
              + (" -guardrails" if args.no_guardrails and args.predictor == "agent" else "")
-             + (f" +memory({args.memory}, {args.memory_timing})" if memory else ""))
+             + (f" +memory({args.memory}, {args.memory_timing}"
+                + (", reconcile" if args.memory_reconcile else "") + ")" if memory else ""))
     summary, md = report(rows, label, args.model if args.predictor != "majority" else None,
                          memory.threshold if memory else None, round(time.time() - started, 1))
     out.mkdir(parents=True, exist_ok=True)
