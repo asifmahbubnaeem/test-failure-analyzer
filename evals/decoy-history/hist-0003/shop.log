@@ -1,0 +1,247 @@
+INFO:     Started server process [3233]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:54448 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54454 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54462 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54462 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54462 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:54462 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54462 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54466 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54464 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54464 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54466 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54480 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54462 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54498 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54498 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54498 - "POST / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54512 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54512 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54512 - "POST / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54514 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54514 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54514 - "POST / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54522 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54522 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54522 - "POST / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54538 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54538 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54538 - "POST / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54554 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54554 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54554 - "POST / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54570 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54570 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54570 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:54570 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54570 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54582 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54590 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54590 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54590 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54582 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54570 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54582 - "GET /logout HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:54582 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54582 - "GET /inventory.html HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:54582 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54594 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54594 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54594 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:54594 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54618 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54594 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54608 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54618 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54618 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54608 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54594 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54594 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54626 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54626 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54626 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:54626 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54638 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54630 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54626 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54630 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54626 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54638 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54630 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54630 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54630 - "POST /api/cart/desk-lamp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54630 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54646 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54646 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54646 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:54646 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54646 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54666 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54660 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54666 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54660 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54646 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54674 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54660 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54660 - "POST /api/cart/desk-lamp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54660 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54660 - "DELETE /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36632 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36632 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36632 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36632 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36632 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36648 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36652 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36648 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36632 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36656 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36652 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36652 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36652 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36652 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36652 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36662 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36690 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36674 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36674 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36690 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36674 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36704 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36704 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36704 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36704 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36704 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36712 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36726 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36712 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36726 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36712 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36704 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36732 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36732 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36732 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36732 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36734 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36750 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36732 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36734 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36750 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36732 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36734 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36764 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36764 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36764 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36764 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36776 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36778 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36764 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36764 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36764 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36776 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36764 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36780 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36780 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36780 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36780 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36790 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36792 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36780 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36792 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36780 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36792 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36790 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36796 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36796 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36796 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36796 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36808 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36796 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36812 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36796 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36812 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36796 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36808 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36808 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36808 - "POST /api/cart/desk-lamp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36808 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36808 - "GET /checkout-step-one.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36808 - "POST /checkout-step-one.html HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36808 - "GET /checkout-step-two.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36808 - "POST /checkout-step-two.html HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36808 - "GET /checkout-complete.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36816 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36816 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36816 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36816 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36826 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36816 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36826 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36816 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36826 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /api/cart/desk-lamp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "GET /checkout-step-one.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /checkout-step-one.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36828 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36828 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36828 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36828 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36854 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36828 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36844 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36854 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36844 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36854 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36828 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36854 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36854 - "POST /api/cart/desk-lamp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36854 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36854 - "GET /checkout-step-one.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36854 - "POST /checkout-step-one.html HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36854 - "GET /checkout-step-two.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36866 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36866 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36866 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36866 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36886 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36870 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36866 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36870 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36866 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36886 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36870 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36866 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36866 - "POST /api/cart/desk-lamp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36866 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36866 - "GET /checkout-step-one.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36866 - "POST /checkout-step-one.html HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36866 - "GET /checkout-step-two.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36866 - "POST /checkout-step-two.html HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36866 - "GET /checkout-complete.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36902 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36902 - "GET /static/shop.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36902 - "POST / HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:36902 - "GET /inventory.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36902 - "GET /static/shop.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36908 - "GET /static/img/canvas-tote-bag.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36922 - "GET /static/img/desk-lamp.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36902 - "GET /static/img/mechanical-keyboard.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36928 - "GET /static/img/trail-water-bottle.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36934 - "GET /static/img/wireless-mouse.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36926 - "GET /static/img/notebook-set.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36926 - "POST /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36926 - "POST /api/cart/desk-lamp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36926 - "GET /cart.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36926 - "DELETE /api/cart/canvas-tote-bag HTTP/1.1" 200 OK
