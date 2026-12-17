@@ -1,0 +1,40 @@
+{
+  "case_id": "hist-0005",
+  "category": "product_bug",
+  "root_cause": "shop.js renamed the checkout button's id, so the page lost the element.",
+  "scenario": "tb-checkout-locator",
+  "noise_patch": "noise-test-helper",
+  "rerun_failures": 4,
+  "failing_tests": [
+    {
+      "test": "tests.test_suites.test_checkout::test_complete_purchase_with_valid_details[chromium]",
+      "kind": "failure",
+      "message": "playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-test='checkout-button']\")"
+    },
+    {
+      "test": "tests.test_suites.test_checkout::test_checkout_blocked_when_required_fields_missing[chromium]",
+      "kind": "failure",
+      "message": "playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-test='checkout-button']\")"
+    },
+    {
+      "test": "tests.test_suites.test_checkout::test_order_summary_totals_are_correct[chromium]",
+      "kind": "failure",
+      "message": "playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-test='checkout-button']\")"
+    },
+    {
+      "test": "tests.test_suites.test_checkout::test_confirmation_screen_content[chromium]",
+      "kind": "failure",
+      "message": "playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-test='checkout-button']\")"
+    }
+  ],
+  "source": "injected",
+  "run_url": "https://github.com/asifmahbubnaeem/tfa-failure-lab/actions/runs/46258163375",
+  "collected_at": "2026-11-29T11:43:24Z",
+  "labelled_by": "construction (fault switch or patch)",
+  "decoy": {
+    "kind": "decoy",
+    "detail": "changed files: the app's markup, not the test's page object",
+    "base_category": "test_bug",
+    "base_root_cause": "CartPage uses locator [data-test='checkout-button'], but the button is [data-test='checkout']"
+  }
+}

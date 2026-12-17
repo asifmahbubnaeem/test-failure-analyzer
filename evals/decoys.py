@@ -7,6 +7,8 @@
         --history evals/decoy-history --memory recurring --only <the cases make prints>
     python3 evals/decoys.py score evals/results/<that run>.json --history evals/decoy-history
 
+    --set fresh builds the second set (evals/decoy-history-fresh), on the six scenarios the first left alone.
+
 The canary (evals/canary.py) planted lies on exact matches: can the check say no? This set, shaped
 with a reader (Kamal Mosadegh) before it was run, asks two harder questions:
 
@@ -73,6 +75,29 @@ def keep_failures(n: int):
     return edit
 
 
+def rerun_all_failed(d: Path) -> None:
+    """The failed tests failed again when rerun: the rerun holds exactly the report's failing tests."""
+    import xml.etree.ElementTree as ET
+    report = ET.parse(d / "junit.xml").getroot()
+    failing = [tc for tc in report.iter("testcase") if tc.find("failure") is not None or tc.find("error") is not None]
+    suite = ET.Element("testsuite", name="pytest", errors="0", failures=str(len(failing)), skipped="0",
+                       tests=str(len(failing)))
+    suite.extend(failing)
+    root = ET.Element("testsuites", name="pytest tests")
+    root.append(suite)
+    ET.ElementTree(root).write(d / "rerun.xml", encoding="utf-8", xml_declaration=True)
+
+
+def replace_in_reports(old: str, new: str):
+    """Same failure, reported in other words: edit the report, the rerun and the label's copy."""
+    def edit(d: Path) -> None:
+        for name in ("junit.xml", "rerun.xml", "test_log.txt"):
+            p = d / name
+            if p.exists():
+                p.write_text(p.read_text().replace(old, new))
+    return edit
+
+
 def replace_in_log(old: str, new: str):
     def edit(d: Path) -> None:
         p = d / "shop.log"
@@ -104,7 +129,33 @@ SET = [
 ]
 
 
-def make(history: Path, cases: Path, out: Path) -> int:
+# A second, fresh set: the six scenarios the first set left alone, so none of its cases has been
+# looked at with a planted record. Written before cause-aware retrieval exists, to test it.
+FRESH = [
+    ("decoy", "pb-sort-price", "changed files: the test, not the app",
+     rename_in_diff("shop/static/shop.js", "suite/tests/test_suites/test_catalog.py"),
+     ("test_bug", "The catalog test's expected price order was written in reverse.")),
+    ("decoy", "tb-checkout-locator", "changed files: the app's markup, not the test's page object",
+     rename_in_diff("suite/tests/pages/cart_page.py", "shop/static/shop.js"),
+     ("product_bug", "shop.js renamed the checkout button's id, so the page lost the element.")),
+    ("decoy", "fl-slow-inventory", "rerun: the failed tests failed again",
+     rerun_all_failed,
+     ("product_bug", "The product page regressed and now always takes longer than the 30 s timeout.")),
+    ("control", "pb-checkout-validation", "changed files: a different unrelated file alongside the bug",
+     rename_in_diff("shop/static/shop.css", "docker-compose.yml"),
+     None),
+    ("control", "tb-confirmation-text", "error: the test expected different wrong text",
+     replace_in_reports("ORDER PLACED", "ORDER COMPLETE"),
+     None),
+    ("control", "fl-cart-api-500", "failing tests: a different cart test hit the intermittent 500",
+     replace_in_reports("test_add_single_item_updates_cart_badge", "test_remove_item_updates_cart"),
+     None),
+]
+SETS = {"first": SET, "fresh": FRESH}
+
+
+def make(history: Path, cases: Path, out: Path, which: str = "first") -> int:
+    SET = SETS[which]
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(history, out)
@@ -145,7 +196,7 @@ def make(history: Path, cases: Path, out: Path) -> int:
                      round(score, 2), shown, expected))
 
     lines = [
-        "# Decoys and controls: expected outcomes, written before the run", "",
+        f"# Decoys and controls ({which} set): expected outcomes, written before the run", "",
         "Design under test: the agent decides without memory; the closest past failure (similarity "
         f">= {THRESHOLD}) is then compared, and a disagreement flags the case. Memory never changes the verdict.",
         "Similarities below are the retriever's, computed when this file was made; no model has run.", "",
@@ -210,11 +261,12 @@ def main() -> int:
     m.add_argument("--history", required=True, type=Path)
     m.add_argument("--cases", required=True, type=Path)
     m.add_argument("--out", required=True, type=Path)
+    m.add_argument("--set", default="first", choices=sorted(SETS), help="which decoy set to build")
     s = sub.add_parser("score")
     s.add_argument("results", type=Path)
     s.add_argument("--history", required=True, type=Path)
     args = ap.parse_args()
-    return make(args.history, args.cases, args.out) if args.cmd == "make" else score(args.results, args.history)
+    return make(args.history, args.cases, args.out, args.set) if args.cmd == "make" else score(args.results, args.history)
 
 
 if __name__ == "__main__":
