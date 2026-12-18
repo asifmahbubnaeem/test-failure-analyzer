@@ -48,3 +48,28 @@ Predictions for this set under rule B, by hand, before any gate code is run on i
 Predicted counts: decoys removed 2 of 6; true repeats (controls) removed 2 of 6; misread 0.
 The gate is predicted to catch only the decoy whose deciding detail is the rerun; the two
 file decoys get through, because no file field survives the noise.
+
+## Rule E: rerun + server + cause side. Frozen, predictions written before scoring this set
+
+"Cause side" (app / test / both / unknown) is read from changed files the relevance check links to
+the failure (evals/relevance.py): a failing test's own file, or changed lines sharing a meaningful
+word with the failing tests, errors or awaited locators. Measured on ordinary history only
+(evals/relevance-normal.md): cause files kept 21 of 24, noise files kept 0 of 36; differs 0% within
+a cause vs 100% across product_bug/test_bug; gate cost unchanged from rule B (2 of 24, both
+"different"). Caveat: the check was written after reading the lab's patches, so those numbers are
+in-sample. This set is its first out-of-sample test.
+
+Predictions, by hand, before rule E is run on this set:
+
+| Case | Kind | Prediction | Bucket |
+| --- | --- | --- | --- |
+| case-0001, 0002 | decoy (files: test, not app) | REMOVED: the decoy's changed file is the failing test's own module (test_catalog.py), so its cause side is test; the cases' is app | cause side, different |
+| case-0009, 0010 | decoy (files: app, not test) | REMOVED: the locator change now sits in shop.js and shares "checkout"/"button", so cause side app; the cases' is test | cause side, different |
+| case-0019, 0020 | decoy (rerun failed again) | REMOVED (rerun) | rerun, different |
+| case-0007, 0008 | control (unrelated file) | kept, shown (0.93, 1.00); app.py still related, docker-compose.yml not | - |
+| case-0011, 0012 | control (reworded error) | kept, shown (0.63); test_checkout.py is the failing test's own file on both sides | - |
+| case-0017, 0018 | control (different failing test) | REMOVED (rerun): a true repeat lost, as under rule B | rerun, different |
+
+Predicted counts: decoys removed 6 of 6; true repeats removed 2 of 6; misread 0; no other past
+failure shown above the cut-off for any decoy case once its planted record is removed.
+Per scenario: the remaining failure is concentrated in fl-cart-api-500 (the rerun field).
