@@ -37,58 +37,13 @@ from tfa.memory import THRESHOLD  # noqa: E402
 from tfa.retrieve import features, similarity  # noqa: E402
 from tfa.signature import extract  # noqa: E402
 
-# Words too generic to link a change to a failure: test machinery, Playwright, Python, git.
-STOP = set("""
-test tests suite suites page pages wait waits waiting until timeout timeouts exceeded error errors
-assert assertion assertionerror expected got call log click locator locators resolved element visible
-attempting action self return none true false def class import from with that this then when what
-data string value values item items should fail failed failure chromium playwright impl get set
-""".split())
-_TOKEN = re.compile(r"[A-Za-z][a-z]+|[A-Z]+(?![a-z])")
-
-
-def words(text: str) -> set[str]:
-    """Lower-case words of 4+ letters, split on snake_case and camelCase, generic words dropped."""
-    return {w.lower() for w in _TOKEN.findall(text) if len(w) >= 4} - STOP
-
-
-def diff_by_file(diff: str) -> dict[str, str]:
-    """Changed lines and hunk-header context per file."""
-    out, cur = {}, None
-    for line in diff.splitlines():
-        m = re.match(r"diff --git a/(\S+) b/", line)
-        if m:
-            cur = m.group(1)
-            out[cur] = ""
-        elif cur and line.startswith("@@"):
-            out[cur] += line.split("@@")[-1] + "\n"
-        elif cur and line[:1] in "+-" and not line.startswith(("+++", "---")):
-            out[cur] += line[1:] + "\n"
-    return out
-
-
-def failure_words(sig) -> set[str]:
-    text = " ".join(sig.tests) + " " + " ".join(sig.errors) + " " + " ".join(sig.locators)
-    return words(text)
-
-
-def test_modules(sig) -> set[str]:
-    """'test_checkout::test_x' -> 'test_checkout.py'."""
-    return {t.split("::")[0] + ".py" for t in sig.tests if "::" in t}
+from tfa.relevance import STOP, diff_by_file, words  # noqa: E402,F401  (the shipped check)
+from tfa.relevance import related_files as _related  # noqa: E402
 
 
 def related_files(sig, diff: str) -> dict[str, str]:
-    """{file: why} for changed files the check links to the failure."""
-    fw, mods = failure_words(sig), test_modules(sig)
-    out = {}
-    for f, text in diff_by_file(diff).items():
-        if f.rsplit("/", 1)[-1] in mods:
-            out[f] = "failing test's own file"
-            continue
-        shared = sorted(fw & words(text))
-        if shared:
-            out[f] = "shares " + ", ".join(shared[:4])
-    return out
+    """{file: why}: the analyzer's own check (tfa.relevance), so what is measured is what ships."""
+    return _related(sig.tests, sig.errors, sig.locators, diff)
 
 
 def side(files) -> str | None:

@@ -74,6 +74,8 @@ def report(rows: list[dict], label: str, model: str | None, memory_threshold: fl
         summary["model_only_accuracy"] = round(metrics.accuracy(own), 3)
         summary["memory_shown"] = {r["case_id"]: r["usage"]["memory_shown"] for r in rows
                                    if r.get("usage", {}).get("memory_shown")}
+        summary["memory_gated"] = {r["case_id"]: r["usage"]["memory_gated"] for r in rows
+                                   if r.get("usage", {}).get("memory_gated")}
         summary["guardrails_fired"] = {r["case_id"]: r["usage"]["guardrails"] for r in rows
                                        if r.get("usage", {}).get("guardrails")}
         summary["verify_nudged"] = sum(bool(u.get("verify_nudged")) for u in used)
@@ -106,6 +108,9 @@ def report(rows: list[dict], label: str, model: str | None, memory_threshold: fl
         if memory_threshold is not None:
             md.append(f"- Past failures shown: {len(summary['memory_shown'])} of {len(rows)} cases got a match "
                       f"above {memory_threshold}")
+            if summary.get("memory_gated"):
+                md.append(f"- Set aside by the gate (above the cut-off, but a cause-deciding detail differs): "
+                          f"{len(summary['memory_gated'])} cases")
         md.append(f"- Model alone, before guardrails: {summary['model_only_accuracy']:.0%}; "
                   f"guardrails changed: {summary['guardrails_fired'] or 'none'}")
         ma = summary["memory_after"]
@@ -151,6 +156,9 @@ def main() -> int:
     ap.add_argument("--memory-timing", choices=["after", "first"], default="after",
                     help="after (default): the agent decides first, then memory is compared; first: past "
                          "failures go into the first message (weeks 3-4)")
+    ap.add_argument("--memory-gate", choices=["on", "off"], default="on",
+                    help="on (default): past failures that differ in a cause-deciding detail are set aside "
+                    "(tfa.gate); off: the score alone decides, as before")
     ap.add_argument("--memory-reconcile", action="store_true",
                     help="with --memory-timing after: on a disagreement, give the agent one turn to change "
                          "its verdict (the default keeps its own verdict and flags the case)")
@@ -174,7 +182,7 @@ def main() -> int:
     if args.memory or args.history:
         if not (args.memory and args.history and args.predictor == "agent"):
             ap.error("--memory and --history go together, with --predictor agent")
-        memory = Memory(KeywordRetriever(history.build(Path(args.history))))
+        memory = Memory(KeywordRetriever(history.build(Path(args.history))), gate=args.memory_gate == "on")
     rows = []
     started = time.time()
     for i, (case_id, label) in enumerate(labels.items(), 1):
@@ -207,7 +215,8 @@ def main() -> int:
     label = (args.predictor + (" +think" if args.think and args.predictor == "agent" else "")
              + (" -guardrails" if args.no_guardrails and args.predictor == "agent" else "")
              + (f" +memory({args.memory}, {args.memory_timing}"
-                + (", reconcile" if args.memory_reconcile else "") + ")" if memory else ""))
+                + (", reconcile" if args.memory_reconcile else "")
+                + (", no gate" if args.memory_gate == "off" else "") + ")" if memory else ""))
     summary, md = report(rows, label, args.model if args.predictor != "majority" else None,
                          memory.threshold if memory else None, round(time.time() - started, 1))
     out.mkdir(parents=True, exist_ok=True)

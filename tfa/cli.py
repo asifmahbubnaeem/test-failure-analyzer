@@ -70,6 +70,9 @@ def render(verdict: dict | None, usage: dict | None, case, model: str, note: str
             agree = {True: ", agrees", False: ", disagrees"}.get(usage.get("memory_agrees"), "")
             details.append("similar past failure on record: " + ", ".join(
                 f"{rid} (similarity {score:.2f})" for rid, score in usage["memory_shown"]) + agree)
+        if usage.get("memory_gated"):
+            details.append("set aside as not the same cause: " + ", ".join(
+                f"{rid} (similarity {score:.2f}, differs in {', '.join(why)})" for rid, score, why in usage["memory_gated"]))
         if usage.get("guardrails"):
             details.append("rules applied: " + ", ".join(usage["guardrails"]))
         details.append(f"{usage.get('tool_calls', 0)} tool calls, {usage.get('seconds', 0):.0f} s")

@@ -15,6 +15,7 @@ from dataclasses import asdict, dataclass, field
 
 from tfa.case import Case
 from tfa.parsers import logs
+from tfa.relevance import related_files
 
 _PARAM = re.compile(r"\[.*\]$")
 _PY_PREFIX = re.compile(r"\b(?:[a-z_][\w]*\.)+(?=[A-Z]\w*(?:Error|Exception)\b)")  # playwright._impl._errors.
@@ -98,6 +99,7 @@ class Signature:
     files: list[str] = field(default_factory=list)  # changed in this run
     server_errors: list[str] = field(default_factory=list)
     app_exceptions: list[str] = field(default_factory=list)
+    related_files: list[str] = field(default_factory=list)  # changed files linked to the failure (tfa.relevance)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -131,12 +133,14 @@ def extract(case: Case) -> Signature:
         for loc in locators(f.message + "\n" + f.details):
             if loc not in locs:
                 locs.append(loc)
+    tests = sorted({short_test(f.test) for f in failures})
     return Signature(
-        tests=sorted({short_test(f.test) for f in failures}),
+        tests=tests,
         errors=errors,
         locators=locs,
         rerun=_rerun(case),
         files=changed_files(case.diff),
         server_errors=_server_errors(case.app_log),
         app_exceptions=_app_exceptions(case.app_log),
+        related_files=sorted(related_files(tests, errors, locs, case.diff)),
     )

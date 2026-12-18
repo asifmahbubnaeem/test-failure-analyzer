@@ -267,6 +267,35 @@ python3 evals/canary.py score evals/results/<that run>.json --history evals/cana
 # --memory-timing first, or --memory-reconcile: the earlier behaviours, for comparison
 ```
 
+### Near misses: a match is not a repeat
+
+Memory only flags, but a flag from the wrong past failure is still noise. So I built near-miss
+decoys (a past failure that looks the same but differs in one detail that changes the cause) and
+true-repeat controls (looks different, same cause), with every expected outcome committed before
+anything ran (`evals/decoys.py`, `PREREGISTERED.md` in each set). Printed as one sorted list, the
+similarity scores interleave: decoys at 0.88, true repeats that look different at 0.75 and 0.58
+(`evals/decoy-history/SCORES.md`). No cut-off separates cause from surface.
+
+The fix is a gate, not a better score (`tfa/gate.py`): a past failure that differs in a detail
+that decides the cause is not a repeat, whatever it scores. A detail earned its place only if it
+differed far more often across causes than within one, on ordinary history
+(`evals/gate-field-rates.md`). Which files changed did not: every run also carries unrelated
+changes. Which *related* files changed did, once a check could tell them apart
+(`tfa/relevance.py`: the failing test's own file, or changed lines sharing a word with the
+failure; on ordinary history it kept 21 of 24 cause files and 0 of 36 unrelated changes).
+
+| Gate | Decoys shown | Controls shown | True repeats shown, ordinary history |
+| --- | --- | --- | --- |
+| None (score only) | 10 of 12 | 8 of 12 | 20 of 24 |
+| Rerun + server errors + side of the related change | **0 of 12** | 8 of 12 | 20 of 24 |
+
+Rules were frozen and their per-case outcomes predicted on a fresh set before scoring it: 12 of
+12 held (`evals/decoy-history-fresh/GATE-RESULT-E.md`). Known cost: a flaky failure whose rerun
+happened to fail again is no longer matched by one that passed. Caveat: the relevance check was
+written after reading the lab's patches; the fresh set is its only out-of-sample test, and it is
+small. Every past failure the gate sets aside is recorded (`memory_gated`) and named in the report,
+so a wrong removal can be seen. `--memory-gate off` restores the score-only behaviour.
+
 ## Run it
 
 Python 3.11+, standard library only. The baseline and the agent need [Ollama](https://ollama.com)
@@ -319,11 +348,15 @@ python3 -m unittest discover -s tests -t .
 | `tfa/signature.py` | A failure's signature, built by code, with run-to-run noise normalised away |
 | `tfa/history.py` | Resolved past failures: signature + resolution |
 | `tfa/retrieve.py` | Keyword (per-part similarity), embedding and hybrid retrievers |
-| `tfa/memory.py` | Past matches above the cut-off, and what they share with this run |
+| `tfa/relevance.py` | Which changed files are related to the failure, and which are other changes in the run |
+| `tfa/gate.py` | Must-match details: a past failure that differs in one is not a repeat |
+| `tfa/memory.py` | Past matches that pass the gate, above the cut-off; what the gate set aside; what each shares with this run |
 | `evals/run_eval.py` | Runs a predictor over labelled cases: accuracy, consistency, per-category scores, confusion matrix |
 | `evals/retrieval_eval.py` | Scores retrievers without the model |
 | `evals/merge_results.py` | Merges a run split into parts |
 | `evals/run_acts.py` | Runs a whole eval as resumable acts, committing each part |
 | `evals/replay_root_check.py` | Replays the root-cause check on recorded verdicts |
 | `evals/canary.py` | Plants wrong resolutions in a copy of the history, and scores caught vs copied |
+| `evals/decoys.py` | Near-miss decoys and true-repeat controls, pre-registered; `--set fresh` for the second set |
+| `evals/gate.py`, `evals/relevance.py` | Gate survival and per-field difference rates, against the lab's ground truth |
 | `action.yml`, `tfa/cli.py` | The GitHub Action, and the `python -m tfa analyze` command it runs |

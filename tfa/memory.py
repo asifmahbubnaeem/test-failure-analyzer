@@ -1,6 +1,8 @@
 """The agent's memory of resolved failures: which past failures look like this one, and why.
 
-Wraps a retriever with the two rules that keep it useful and honest:
+Wraps a retriever with the rules that keep it useful and honest:
+  - a gate: a past failure that differs in a detail that decides the cause (rerun, server errors,
+    which side the related change was on) is not a repeat, whatever its score (tfa.gate);
   - a cut-off: matches below it are not shown in the first message (a weak match is more likely
     to mislead than to help; on the eval set no wrong match scores above 0.5 with the keyword
     retriever, every non-flaky true match above 0.9);
@@ -13,6 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
+from tfa import gate as cause_gate
 from tfa.retrieve import Match, features
 from tfa.signature import Signature
 
@@ -34,17 +37,40 @@ class Memory:
     retriever: object  # anything with search(sig, k, exclude_scenario) -> list[Match]
     threshold: float = THRESHOLD
     exclude_scenario: str | None = None
+    gate: bool = True  # drop past failures that differ in a cause-deciding detail (tfa.gate)
 
     def excluding(self, scenario: str | None) -> "Memory":
         return replace(self, exclude_scenario=scenario)
 
+    def _ranked(self, sig: Signature) -> list[Match]:
+        n = len(getattr(self.retriever, "records", [])) or SEARCHED
+        return self.retriever.search(sig, n, self.exclude_scenario)
+
+    def _kept(self, sig: Signature) -> list[Match]:
+        ranked = self._ranked(sig)
+        return [m for m in ranked if not cause_gate.mismatches(sig, m.record.signature)] if self.gate else ranked
+
     def similar(self, sig: Signature) -> list[Match]:
-        """What the first message shows: the closest matches above the cut-off."""
-        return [m for m in self.retriever.search(sig, SHOWN, self.exclude_scenario) if m.score >= self.threshold]
+        """What the first message shows: the closest matches that pass the gate, above the cut-off."""
+        return [m for m in self._kept(sig)[:SHOWN] if m.score >= self.threshold]
 
     def search(self, sig: Signature) -> list[Match]:
-        """What the tool returns: the closest matches whatever their score."""
-        return self.retriever.search(sig, SEARCHED, self.exclude_scenario)
+        """What the tool returns: the closest matches that pass the gate, whatever their score."""
+        return self._kept(sig)[:SEARCHED]
+
+    def gated(self, sig: Signature) -> list[tuple[Match, list[str]]]:
+        """Past failures above the cut-off that the gate set aside, with the details that differ.
+        A removal shows nowhere else, so callers record these."""
+        if not self.gate:
+            return []
+        out = []
+        for m in self._ranked(sig):
+            if m.score < self.threshold:
+                break
+            why = cause_gate.mismatches(sig, m.record.signature)
+            if why:
+                out.append((m, why))
+        return out
 
 
 def shared(query: Signature, match: Match, limit: int = 3) -> str:

@@ -145,6 +145,7 @@ def _investigate(case: Case, client: Ollama, trace: list, think_final: bool, mem
     if memory is not None:
         shown = memory.similar(signature.extract(case))
         usage["memory_shown"] = [[m.record.record_id, round(m.score, 3)] for m in shown]
+        _record_gated(memory, signature.extract(case), usage, trace)
         trace.append({"kind": "memory", "shown": usage["memory_shown"], "excluded": memory.exclude_scenario is not None})
     failed_calls: set[str] = set()
 
@@ -214,6 +215,7 @@ def _investigate(case: Case, client: Ollama, trace: list, think_final: bool, mem
     sig = signature.extract(case)
     shown = late_memory.similar(sig)
     usage["memory_shown"] = [[m.record.record_id, round(m.score, 3)] for m in shown]
+    _record_gated(late_memory, sig, usage, trace)
     if not shown:
         return verdict, usage
     top = shown[0]
@@ -234,6 +236,17 @@ def _investigate(case: Case, client: Ollama, trace: list, think_final: bool, mem
     usage["memory_reconciled"] = {"own": verdict.category, "past": top.record.category,
                                   "final": reconciled.category}
     return reconciled, usage
+
+
+def _record_gated(memory, sig, usage: dict, trace: list) -> None:
+    """Past failures the gate set aside: [record, similarity, details that differ]. Removal is silent
+    otherwise, so it is always written down."""
+    gated = getattr(memory, "gated", None)
+    if gated is None:
+        return
+    usage["memory_gated"] = [[m.record.record_id, round(m.score, 3), why] for m, why in gated(sig)]
+    if usage["memory_gated"]:
+        trace.append({"kind": "memory_gated", "set_aside": usage["memory_gated"]})
 
 
 def _final_answer(client, messages: list, think: bool, trace: list, account) -> Verdict:
