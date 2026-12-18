@@ -4,7 +4,7 @@
   "root_cause": "The product page regressed and now always takes longer than the 30 s timeout.",
   "scenario": "fl-slow-inventory",
   "noise_patch": "noise-css",
-  "rerun_failures": 0,
+  "rerun_failures": 5,
   "failing_tests": [
     {
       "test": "tests.test_suites.test_auth::test_login_success_standard_user[chromium]",

@@ -48,6 +48,14 @@ def rename_in_diff(old: str, new: str):
     return edit
 
 
+def _set_rerun_truth(d: Path, failures: int) -> None:
+    """Keep the record's ground truth in step with an edited rerun (gate.py checks against it)."""
+    p = d / "label.json"
+    label = json.loads(p.read_text())
+    label["rerun_failures"] = failures
+    p.write_text(json.dumps(label, indent=2) + "\n")
+
+
 def rerun_all_passed(d: Path) -> None:
     """The failed tests passed when rerun."""
     p = d / "rerun.xml"
@@ -56,6 +64,7 @@ def rerun_all_passed(d: Path) -> None:
     text = re.sub(r"<(failure|error)\b.*?</\1>", "", text, flags=re.S)
     text = re.sub(r'(failures|errors)="\d+"', r'\1="0"', text)
     p.write_text(text)
+    _set_rerun_truth(d, 0)
 
 
 def keep_failures(n: int):
@@ -86,6 +95,7 @@ def rerun_all_failed(d: Path) -> None:
     root = ET.Element("testsuites", name="pytest tests")
     root.append(suite)
     ET.ElementTree(root).write(d / "rerun.xml", encoding="utf-8", xml_declaration=True)
+    _set_rerun_truth(d, len(failing))
 
 
 def replace_in_reports(old: str, new: str):

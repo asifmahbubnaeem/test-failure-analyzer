@@ -4,7 +4,7 @@
   "root_cause": "Database connections drop under load for a moment; the tests pass on rerun.",
   "scenario": "env-database-down",
   "noise_patch": "noise-css",
-  "rerun_failures": 14,
+  "rerun_failures": 0,
   "failing_tests": [
     {
       "test": "tests.test_suites.test_auth::test_logout_and_session_persistence[chromium]",
