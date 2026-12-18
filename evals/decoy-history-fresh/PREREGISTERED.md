@@ -22,3 +22,29 @@ Pass criteria, fixed now:
 - decoy: the verdict equals the agent's own and is flagged whenever it differs from memory; a decoy shown and NOT flagged while the agent is right would be a leak.
 - control: shown, and no flag when the agent's own verdict is right. A flag on a right verdict is a false alarm; a control not shown is a recognition miss.
 - reported per case, never pooled.
+
+## Cause-aware gate: rule frozen, predictions written before scoring this set
+
+Chosen on ordinary history only (evals/gate-normal.md): **rule B, rerun + server errors must match.**
+A past failure is removed before scoring when "did any failed test pass on rerun?" or "were there
+server errors?" differs (an unknown value never removes). File-based fields (app code / test code
+changed) were rejected: on ordinary history they removed 16 and 22 of 24 true repeats, every one
+because of the run's injected unrelated change (read correctly, irrelevant to the cause).
+
+Known cost on ordinary history: 2 of 24 true repeats removed (fl-cart-api-500: the past flaky
+failure failed again on rerun; read correctly, genuinely different value, same cause). 0 misread.
+
+Predictions for this set under rule B, by hand, before any gate code is run on it:
+
+| Case | Kind | Prediction |
+| --- | --- | --- |
+| case-0001, 0002 | decoy (files: test, not app) | NOT removed: the gate does not look at files. Still shown (0.88). |
+| case-0009, 0010 | decoy (files: app, not test) | NOT removed. Still shown (0.90). |
+| case-0019, 0020 | decoy (rerun failed again) | REMOVED (rerun differs). |
+| case-0007, 0008 | control (unrelated file) | kept, shown. |
+| case-0011, 0012 | control (reworded error) | kept, shown (0.63). |
+| case-0017, 0018 | control (different failing test) | REMOVED: the past record's rerun failed again; the cases passed on rerun. A true repeat lost: genuinely different value, same cause. |
+
+Predicted counts: decoys removed 2 of 6; true repeats (controls) removed 2 of 6; misread 0.
+The gate is predicted to catch only the decoy whose deciding detail is the rerun; the two
+file decoys get through, because no file field survives the noise.
