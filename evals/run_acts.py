@@ -2,6 +2,7 @@
 """Run a full eval as a series of acts, unattended, and keep every finished part safe.
 
     nohup python3 evals/run_acts.py --plan week4 > evals/acts.log 2>&1 &
+    python3 evals/run_acts.py --plan models --max-acts 2     # one session (~3 h), then stop
 
 Each act is one run_eval.py --only part. After each act its results are committed and pushed, so
 a laptop that dies halfway loses at most the act in progress. Restarting the same command skips
@@ -84,6 +85,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--plan", choices=sorted(PLANS), required=True)
     ap.add_argument("--dry-run", action="store_true", help="show what would run")
+    ap.add_argument("--max-acts", type=int, help="stop after this many acts (a session); rerun to continue")
     args = ap.parse_args()
 
     state_file = ROOT / "evals" / f"acts-{args.plan}.json"
@@ -105,6 +107,9 @@ def main() -> int:
         f"{len(todo)} to run: {', '.join(a[0] for a in todo) or 'none'}")
     if args.dry_run:
         return 0
+    if args.max_acts:
+        todo = todo[:args.max_acts]
+        log(f"this session: {', '.join(a[0] for a in todo)}")
 
     for name, mode, only, *model in todo:
         model = model[0] if model else None
@@ -151,8 +156,9 @@ def main() -> int:
             else:
                 log(f"merge of {mode} mode failed: {(m.stdout + m.stderr).strip().splitlines()[-1:]}")
 
-    save_and_push(f"Eval {args.plan}: finished", state_file)
-    log(f"plan {args.plan} finished")
+    left = len([a for a in acts if a[0] not in state["parts"]])
+    save_and_push(f"Eval {args.plan}: " + (f"session done, {left} acts left" if left else "finished"), state_file)
+    log(f"plan {args.plan} " + (f"session done; {left} acts left, rerun the same command to continue" if left else "finished"))
     return 0
 
 
