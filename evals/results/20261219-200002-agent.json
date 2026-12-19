@@ -1,0 +1,90 @@
+{
+  "summary": {
+    "predictor": "agent",
+    "model": "llama3.1:8b",
+    "cases": 1,
+    "scenarios": 1,
+    "accuracy": 1.0,
+    "scenario_weighted_accuracy": 1.0,
+    "consistent_scenarios": [
+      0,
+      0
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "seconds_total": 1504.7,
+    "seconds_per_case": 1504.7,
+    "prompt_tokens_per_case": 16903,
+    "memory_threshold": null,
+    "tool_calls_per_case": 5.0,
+    "no_tool_calls": 0,
+    "tool_use": {
+      "get_test_source": 2,
+      "read_source": 2,
+      "search_logs": 1
+    },
+    "model_only_accuracy": 1.0,
+    "memory_shown": {},
+    "memory_gated": {},
+    "guardrails_fired": {},
+    "verify_nudged": 0,
+    "memory_after": {
+      "agreed": 0,
+      "disagreed": 0,
+      "switched_to_memory": 0,
+      "kept_own": 0
+    },
+    "needs_review": {
+      "flagged": 0,
+      "flagged_and_wrong": 0,
+      "wrong": 0,
+      "wrong_and_flagged": 0,
+      "checked": 1
+    }
+  },
+  "rows": [
+    {
+      "case_id": "case-0001",
+      "scenario": "pb-sort-price",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.8,
+        "root_cause": "The application's sort function is comparing prices incorrectly due to a change in the shop.js file.",
+        "evidence": [
+          "const priceKey = (el) => el.querySelector(\".inventory_item_price\").textContent.trim();",
+          "function sortItems(mode) {",
+          "  const list = document.querySelector(\".inventory_list\");"
+        ]
+      },
+      "usage": {
+        "seconds": 1504.6599999999999,
+        "prompt_tokens": 16903,
+        "output_tokens": 414,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "get_test_source",
+          "search_logs",
+          "read_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    }
+  ]
+}
