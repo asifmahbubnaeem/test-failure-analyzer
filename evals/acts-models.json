@@ -1,6 +1,7 @@
 {
   "code_version": "90832f6",
   "parts": {
-    "qwen3-1": "evals/results/20261219-202507-agent.json"
+    "qwen3-1": "evals/results/20261219-202507-agent.json",
+    "llama3.1-1": "evals/results/20261219-223028-agent.json"
   }
 }

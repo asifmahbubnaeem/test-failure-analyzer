@@ -1,0 +1,349 @@
+{
+  "summary": {
+    "predictor": "agent",
+    "model": "llama3.1:8b",
+    "cases": 8,
+    "scenarios": 4,
+    "accuracy": 1.0,
+    "scenario_weighted_accuracy": 1.0,
+    "consistent_scenarios": [
+      4,
+      4
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 8,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "seconds_total": 10845.2,
+    "seconds_per_case": 1355.6,
+    "prompt_tokens_per_case": 15501,
+    "memory_threshold": null,
+    "tool_calls_per_case": 5.0,
+    "no_tool_calls": 0,
+    "tool_use": {
+      "get_test_source": 16,
+      "read_source": 15,
+      "search_logs": 9
+    },
+    "model_only_accuracy": 1.0,
+    "memory_shown": {},
+    "memory_gated": {},
+    "guardrails_fired": {},
+    "verify_nudged": 0,
+    "memory_after": {
+      "agreed": 0,
+      "disagreed": 0,
+      "switched_to_memory": 0,
+      "kept_own": 0
+    },
+    "needs_review": {
+      "flagged": 0,
+      "flagged_and_wrong": 0,
+      "wrong": 0,
+      "wrong_and_flagged": 0,
+      "checked": 8
+    }
+  },
+  "rows": [
+    {
+      "case_id": "case-0001",
+      "scenario": "pb-sort-price",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.8,
+        "root_cause": "The application's sort function is comparing prices incorrectly due to a change in the shop.js file.",
+        "evidence": [
+          "const priceKey = (el) => el.querySelector(\".inventory_item_price\").textContent.trim();",
+          "function sortItems(mode) {",
+          "  const list = document.querySelector(\".inventory_list\");"
+        ]
+      },
+      "usage": {
+        "seconds": 1507.12,
+        "prompt_tokens": 16903,
+        "output_tokens": 414,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "get_test_source",
+          "search_logs",
+          "read_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0002",
+      "scenario": "pb-sort-price",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.9,
+        "root_cause": "The application under test behaves wrongly due to incorrect sorting logic in shop/static/shop.js.",
+        "evidence": [
+          "const priceKey = (el) => el.querySelector(\".inventory_item_price\").textContent.trim();",
+          "def test_sort_by_price_low_high(page: Page):",
+          "    inventory_page.sort_by(\"lohi\")"
+        ]
+      },
+      "usage": {
+        "seconds": 1245.85,
+        "prompt_tokens": 14989,
+        "output_tokens": 359,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "get_test_source",
+          "get_test_source",
+          "search_logs"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0003",
+      "scenario": "pb-tax-rounding",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.8,
+        "root_cause": "The tax is being rounded down instead of up due to a change in shop/app.py.",
+        "evidence": [
+          "tax = (subtotal * rate).quantize(CENT, rounding=ROUND_DOWN)",
+          "page.click(\".cart_item_label\")",
+          "log.info(\"database ready\")"
+        ]
+      },
+      "usage": {
+        "seconds": 1372.0,
+        "prompt_tokens": 16514,
+        "output_tokens": 366,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "get_test_source",
+          "search_logs",
+          "read_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0004",
+      "scenario": "pb-tax-rounding",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.8,
+        "root_cause": "The application's calculation of total is incorrect due to a change in rounding mode.",
+        "evidence": [
+          "tax = (subtotal * rate).quantize(CENT, rounding=ROUND_DOWN)",
+          "total = (subtotal * (1 + rate)).quantize(CENT, rounding=ROUND_HALF_UP)",
+          "assert_order_totals_correct([item_total], item_total, tax, total)"
+        ]
+      },
+      "usage": {
+        "seconds": 1506.6799999999998,
+        "prompt_tokens": 16550,
+        "output_tokens": 360,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "get_test_source",
+          "read_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0005",
+      "scenario": "pb-cart-remove",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.9,
+        "root_cause": "The application's database schema is incorrect, causing the remove_from_cart function to fail.",
+        "evidence": [
+          "def remove_from_cart(cart_id: str, slug: str) -> None:\n    with connect() as conn:\n        conn.execute(\n            \"DELETE FROM cart_items WHERE cart_id = %s \n            AND product_id = (SELECT id FROM products WHERE name = %s)\",\n            (cart_id, slug),\n        )",
+          "def test_remove_item_updates_cart(page: Page):\n    inventory_page = _login_and_go_to_inventory(page)\n    names = inventory_page.get_product_names()[:2]",
+          "def remove_from_cart(cart_id: str, slug: str) -> None:"
+        ]
+      },
+      "usage": {
+        "seconds": 1461.14,
+        "prompt_tokens": 15714,
+        "output_tokens": 520,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "search_logs",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0006",
+      "scenario": "pb-cart-remove",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.8,
+        "root_cause": "The application behaves wrongly due to a change in the database query in shop/db.py.",
+        "evidence": [
+          "def remove_from_cart(cart_id: str, slug: str) -> None:",
+          "conn.execute(\n            \"DELETE FROM cart_items WHERE cart_id = %s \n            AND product_id = (SELECT id FROM products WHERE name = %s)\",\n            (cart_id, slug),\n        )",
+          "def test_remove_item_updates_cart(page: Page):"
+        ]
+      },
+      "usage": {
+        "seconds": 1287.73,
+        "prompt_tokens": 14482,
+        "output_tokens": 310,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "get_test_source",
+          "read_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0007",
+      "scenario": "pb-checkout-validation",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.8,
+        "root_cause": "The application under test behaves wrongly due to a change in app code.",
+        "evidence": [
+          "def checkout_one_submit(\n    ...:\n    if not firstName.strip():\n        error = \"Error: First name is required.\"",
+          "elif not lastName.strip():\n        error = \"Error: Last name is required.\"",
+          "elif not postalCode.strip():\n        error = \"Error: Postal code is required.\""
+        ]
+      },
+      "usage": {
+        "seconds": 1169.3400000000001,
+        "prompt_tokens": 13776,
+        "output_tokens": 413,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "read_source",
+          "get_test_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0008",
+      "scenario": "pb-checkout-validation",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.8,
+        "root_cause": "The application under test behaves wrongly when required fields are missing.",
+        "evidence": [
+          "Error: First name is required.",
+          "step_one.fill_checkout_form('', '', '')",
+          "_start_checkout(page)"
+        ]
+      },
+      "usage": {
+        "seconds": 1295.2399999999998,
+        "prompt_tokens": 15077,
+        "output_tokens": 241,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "read_source",
+          "get_test_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    }
+  ]
+}
