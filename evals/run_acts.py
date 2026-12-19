@@ -43,6 +43,13 @@ PLANS = {
         ("recurring-1", "recurring", ids(1, 12)),
         ("recurring-2", "recurring", ids(13, 24)),
     ],
+    # Week 6: the same 24 cases, no memory, today's code, one model against another. Acts alternate
+    # between the models, so a run stopped halfway still compares like with like.
+    "models": [
+        (f"{tag}-{i}", "none", ids(a, b), model)
+        for i, (a, b) in enumerate([(1, 8), (9, 16), (17, 24)], 1)
+        for tag, model in (("qwen3", "qwen3:8b"), ("llama3.1", "llama3.1:8b"))
+    ],
 }
 
 
@@ -99,13 +106,16 @@ def main() -> int:
     if args.dry_run:
         return 0
 
-    for name, mode, only in todo:
-        log(f"act {name} started ({mode} mode, {only.count(',') + 1} cases)")
+    for name, mode, only, *model in todo:
+        model = model[0] if model else None
+        log(f"act {name} started ({mode} mode, {only.count(',') + 1} cases" + (f", {model})" if model else ")"))
         t0 = time.time()
-        p = subprocess.Popen(
-            [sys.executable, "-u", "evals/run_eval.py", "--cases", CASES, "--predictor", "agent",
-             "--history", HISTORY, "--memory", mode, "--only", only],
-            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        cmd = [sys.executable, "-u", "evals/run_eval.py", "--cases", CASES, "--predictor", "agent", "--only", only]
+        if mode != "none":
+            cmd += ["--history", HISTORY, "--memory", mode]
+        if model:
+            cmd += ["--model", model]
+        p = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         lines = []
         for line in p.stdout:  # pass each case's line through as it finishes
             line = line.rstrip("\n")
@@ -125,7 +135,9 @@ def main() -> int:
         log(f"act {name} done in {(time.time() - t0) / 60:.0f} min {acc}")
         save_and_push(f"Eval {args.plan} part {name} ({mode} mode)", state_file)
 
-        mode_acts = [a[0] for a in acts if a[1] == mode]
+        group = name.rsplit("-", 1)[0] if mode == "none" else mode  # the parts merged together
+        mode_acts = [a[0] for a in acts if (a[0].rsplit("-", 1)[0] if a[1] == "none" else a[1]) == group]
+        mode = group
         if all(a in state["parts"] for a in mode_acts) and f"merged-{mode}" not in state:
             parts = [state["parts"][a] for a in mode_acts]
             m = subprocess.run([sys.executable, "evals/merge_results.py", *parts], cwd=ROOT,
