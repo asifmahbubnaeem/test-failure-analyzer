@@ -51,6 +51,14 @@ PLANS = {
         for i, (a, b) in enumerate([(1, 8), (9, 16), (17, 24)], 1)
         for tag, model in (("qwen3", "qwen3:8b"), ("llama3.1", "llama3.1:8b"))
     ],
+    # Determinism (suggested by Remy Calder): qwen3 on the same 24 cases again, at temperature 0,
+    # to compare verdict by verdict with the comparison run. Each part mixes the categories, so a
+    # partial run is not a sample of one category.
+    "repeat-qwen3": [
+        (f"repeat-{i}", "none", ",".join(f"case-{n:04d}" for n in part), "qwen3:8b")
+        for i, part in enumerate([(1, 2, 3, 9, 10, 11, 17, 21), (4, 5, 6, 12, 13, 14, 18, 22),
+                                  (7, 8, 15, 16, 19, 20, 23, 24)], 1)
+    ],
 }
 
 
