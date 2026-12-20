@@ -8,5 +8,6 @@
     "qwen3-3": "evals/results/20261220-171921-agent.json",
     "llama3.1-3": "evals/results/20261220-192550-agent.json"
   },
-  "merged-qwen3": "evals/results/20261219-202507-agent-merged.json"
+  "merged-qwen3": "evals/results/20261219-202507-agent-merged.json",
+  "merged-llama3.1": "evals/results/20261219-223028-agent-merged.json"
 }
