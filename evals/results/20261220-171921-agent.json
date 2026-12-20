@@ -1,0 +1,383 @@
+{
+  "summary": {
+    "predictor": "agent",
+    "model": "qwen3:8b",
+    "cases": 8,
+    "scenarios": 4,
+    "accuracy": 0.875,
+    "scenario_weighted_accuracy": 0.875,
+    "consistent_scenarios": [
+      3,
+      4
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 0,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "flaky": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "environment": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 0.75
+      }
+    },
+    "seconds_total": 7579.0,
+    "seconds_per_case": 947.3,
+    "prompt_tokens_per_case": 14607,
+    "memory_threshold": null,
+    "tool_calls_per_case": 5.5,
+    "no_tool_calls": 0,
+    "tool_use": {
+      "get_test_source": 13,
+      "search_logs": 12,
+      "read_source": 11,
+      "get_app_log_summary": 4,
+      "get_diff": 2,
+      "get_rerun_result": 1,
+      "list_changed_files": 1
+    },
+    "model_only_accuracy": 0.5,
+    "memory_shown": {},
+    "memory_gated": {},
+    "guardrails_fired": {
+      "case-0017": [
+        "rerun-passed"
+      ],
+      "case-0018": [
+        "rerun-passed"
+      ],
+      "case-0020": [
+        "rerun-passed"
+      ]
+    },
+    "verify_nudged": 0,
+    "memory_after": {
+      "agreed": 0,
+      "disagreed": 0,
+      "switched_to_memory": 0,
+      "kept_own": 0
+    },
+    "needs_review": {
+      "flagged": 0,
+      "flagged_and_wrong": 0,
+      "wrong": 1,
+      "wrong_and_flagged": 0,
+      "checked": 8
+    }
+  },
+  "rows": [
+    {
+      "case_id": "case-0017",
+      "scenario": "fl-cart-api-500",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.95,
+        "root_cause": "The server is failing to process POST requests to the cart API endpoint, resulting in 500 Internal Server Errors.",
+        "evidence": [
+          "2 of 2 failed tests passed when rerun with no change (guardrail: rerun-passed)",
+          "4x INFO:     <client> - \"POST /api/cart/desk-lamp HTTP/1.1\" 500 Internal Server Error",
+          "3x INFO:     <client> - \"POST /api/cart/canvas-tote-bag HTTP/1.1\" 500 Internal Server Error"
+        ]
+      },
+      "usage": {
+        "seconds": 934.3000000000001,
+        "prompt_tokens": 13692,
+        "output_tokens": 549,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "environment",
+        "guardrails": [
+          "rerun-passed"
+        ],
+        "root_cause_category": "infra",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0018",
+      "scenario": "fl-cart-api-500",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.95,
+        "root_cause": "The server is returning a 500 Internal Server Error when attempting to add an item to the cart, indicating a bug in the application's cart handling logic.",
+        "evidence": [
+          "1 of 2 failed tests passed when rerun with no change (guardrail: rerun-passed)",
+          "4x INFO:     <client> - \"POST /api/cart/canvas-tote-bag HTTP/1.1\" 500 Internal Server Error",
+          "1x INFO:     <client> - \"POST /api/cart/desk-lamp HTTP/1.1\" 500 Internal Server Error"
+        ]
+      },
+      "usage": {
+        "seconds": 924.39,
+        "prompt_tokens": 11053,
+        "output_tokens": 549,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [
+          "rerun-passed"
+        ],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0019",
+      "scenario": "fl-slow-inventory",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.85,
+        "root_cause": "Intermittent timeout errors due to potential race conditions or timing issues in test execution.",
+        "evidence": [
+          "4x E           playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.",
+          "2 of 4 failed tests failed again on rerun; 2 passed.",
+          "The failure repeats on rerun and the same requests sometimes succeed and sometimes fail."
+        ]
+      },
+      "usage": {
+        "seconds": 863.3100000000001,
+        "prompt_tokens": 13677,
+        "output_tokens": 280,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_test_source",
+          "get_test_source",
+          "get_test_source",
+          "get_test_source",
+          "search_logs",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "flaky",
+        "guardrails": [],
+        "root_cause_category": "flaky",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0020",
+      "scenario": "fl-slow-inventory",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.9,
+        "root_cause": "The PostgreSQL service might be unreachable or misconfigured due to changes in the docker-compose.yml file.",
+        "evidence": [
+          "2 of 4 failed tests passed when rerun with no change (guardrail: rerun-passed)",
+          "The docker-compose.yml file was modified, possibly affecting PostgreSQL configuration.",
+          "The application log summary shows no server errors, suggesting the issue is not with the application itself."
+        ]
+      },
+      "usage": {
+        "seconds": 1068.18,
+        "prompt_tokens": 15987,
+        "output_tokens": 258,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs",
+          "get_app_log_summary",
+          "get_diff"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "environment",
+        "guardrails": [
+          "rerun-passed"
+        ],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0021",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The server is failing to handle requests to '/checkout-step-two.html' due to a KeyError related to 'TAX_RATE'.",
+        "evidence": [
+          "GET /checkout-step-two.html: 6 of 6 calls failed with a server error",
+          "6x KeyError: b'TAX_RATE'",
+          "6x KeyError: 'TAX_RATE'"
+        ]
+      },
+      "usage": {
+        "seconds": 748.04,
+        "prompt_tokens": 13592,
+        "output_tokens": 286,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "read_source",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0022",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The TAX_RATE is not properly defined in the application's configuration, leading to server errors when accessing /checkout-step-two.html.",
+        "evidence": [
+          "6x KeyError: b'TAX_RATE'",
+          "6x KeyError: 'TAX_RATE'",
+          "GET /checkout-step-two.html: 6 of 6 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 869.6399999999999,
+        "prompt_tokens": 13830,
+        "output_tokens": 332,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "get_app_log_summary"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0023",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The application's database connection is refused, leading to server errors and test failures.",
+        "evidence": [
+          "29x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "GET /inventory.html: 29 of 29 calls failed with a server error",
+          "GET /healthz: 1 of 1 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 1122.77,
+        "prompt_tokens": 17546,
+        "output_tokens": 342,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "get_app_log_summary",
+          "get_test_source",
+          "get_test_source",
+          "get_test_source",
+          "get_test_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0024",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The PostgreSQL database is unreachable due to a connection refused error.",
+        "evidence": [
+          "29x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "GET /inventory.html: 29 of 29 calls failed with a server error",
+          "GET /healthz: 1 of 1 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 1048.03,
+        "prompt_tokens": 17479,
+        "output_tokens": 268,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "get_app_log_summary",
+          "get_rerun_result",
+          "list_changed_files",
+          "get_diff",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    }
+  ]
+}

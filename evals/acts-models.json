@@ -4,6 +4,7 @@
     "qwen3-1": "evals/results/20261219-202507-agent.json",
     "llama3.1-1": "evals/results/20261219-223028-agent.json",
     "qwen3-2": "evals/results/20261220-115039-agent.json",
-    "llama3.1-2": "evals/results/20261220-140929-agent.json"
+    "llama3.1-2": "evals/results/20261220-140929-agent.json",
+    "qwen3-3": "evals/results/20261220-171921-agent.json"
   }
 }
