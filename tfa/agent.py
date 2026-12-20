@@ -91,6 +91,9 @@ def overview(case: Case, memory=None) -> str:
         "", f"Source of the first failing test ({first}):", _cap(tools.call("get_test_source", {"test": first}), 1500),
         "", "Application log summary:", tools.call("get_app_log_summary", {}),
     ]
+    if case.page_dumps:
+        lines += ["", f"What the page showed when the first failing test failed ({first}):",
+                  _cap(tools.call("get_page_dump", {"test": first}), 1200)]
     if memory is not None:
         sig = signature.extract(case)
         lines += ["", "Similar past failures, already resolved (shown only above a similarity of "

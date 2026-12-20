@@ -46,6 +46,9 @@ class Tools:
         ("search_logs", "Lines containing some text, from the test log or the application log, with counts.",
          {"text": ("string", "text to look for, not a regex", True),
           "log": ("string", "'app' or 'test'", True)}),
+        ("get_page_dump", "What the browser page showed when a failed test failed: its URL, visible text "
+         "and visible form fields. Shows what was on screen, e.g. that no error message appeared.",
+         {"test": ("string", "the test name as shown in the failures list", True)}),
         ("get_app_log_summary", "HTTP status counts, requests that got a server error, and exceptions in the "
          "application log.", {}),
         ("search_history", "Resolved past failures that look most like this run, with a similarity score "
@@ -199,6 +202,16 @@ class Tools:
         if not hits:
             return f"No lines in the {log} log contain {text!r}."
         return "\n".join(f"{n}x {line}" for line, n in hits.most_common(20))
+
+    def t_get_page_dump(self, test: str) -> str:
+        dumps = self.case.page_dumps
+        if not dumps:
+            return "No page dumps were recorded for this run."
+        func = _test_key(test.strip()).rpartition("::")[2] or test.strip()
+        for name, text in dumps.items():
+            if _test_key(name.removesuffix(".txt")) == func:
+                return text
+        return f"No page dump for {test!r}. Recorded for: " + ", ".join(n.removesuffix(".txt") for n in dumps)
 
     def t_get_app_log_summary(self) -> str:
         app = self.case.app_log

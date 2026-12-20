@@ -89,6 +89,7 @@ def render(verdict: dict | None, usage: dict | None, case, model: str, note: str
 
 def analyze(args: argparse.Namespace) -> int:
     case = from_files(args.junit, rerun_xml=args.rerun, test_log=args.test_log, app_log=args.app_log,
+                      page_dir=args.page_dumps,
                       diff=args.diff, source_dir=args.source)
     verdict = usage = None
     note = ""
@@ -131,6 +132,7 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--app-log", type=Path, help="the application's log")
     a.add_argument("--diff", type=Path, help="what changed in this run, as a diff")
     a.add_argument("--source", type=Path, help="folder with the tested code (tests/ and app code)")
+    a.add_argument("--page-dumps", type=Path, help="folder of page dumps: one text file per failed test")
     a.add_argument("--history", type=Path, help="folder of resolved past failures, to remember them")
     a.add_argument("--model", default="qwen3:8b")
     a.add_argument("--ollama-url", default="http://localhost:11434")

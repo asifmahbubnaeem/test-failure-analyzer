@@ -59,6 +59,16 @@ PLANS = {
         for i, part in enumerate([(1, 2, 3, 9, 10, 11, 17, 21), (4, 5, 6, 12, 13, 14, 18, 22),
                                   (7, 8, 15, 16, 19, 20, 23, 24)], 1)
     ],
+    # Page dumps (suggested by Remy Calder): qwen3 on the v3 cases, which carry a dump of what each
+    # failed test's page showed, with and without the dumps. Same cases both ways; parts alternate
+    # and mix the categories.
+    "page-dumps": [
+        (f"{tag}-{i}", "none", ",".join(f"case-{n:04d}" for n in part), "qwen3:8b",
+         ["--cases", "../tfa-failure-lab/cases-v3", *flags])
+        for i, part in enumerate([(1, 2, 3, 9, 10, 11, 17, 21), (4, 5, 6, 12, 13, 14, 18, 22),
+                                  (7, 8, 15, 16, 19, 20, 23, 24)], 1)
+        for tag, flags in (("dumps", []), ("no-dumps", ["--no-page-dumps"]))
+    ],
 }
 
 
@@ -119,11 +129,14 @@ def main() -> int:
         todo = todo[:args.max_acts]
         log(f"this session: {', '.join(a[0] for a in todo)}")
 
-    for name, mode, only, *model in todo:
-        model = model[0] if model else None
+    for name, mode, only, *more in todo:
+        model = more[0] if more else None
+        extra = list(more[1]) if len(more) > 1 else []
         log(f"act {name} started ({mode} mode, {only.count(',') + 1} cases" + (f", {model})" if model else ")"))
         t0 = time.time()
-        cmd = [sys.executable, "-u", "evals/run_eval.py", "--cases", CASES, "--predictor", "agent", "--only", only]
+        cases = next((extra[i + 1] for i, a in enumerate(extra) if a == "--cases"), CASES)
+        extra = [a for i, a in enumerate(extra) if a != "--cases" and (i == 0 or extra[i - 1] != "--cases")]
+        cmd = [sys.executable, "-u", "evals/run_eval.py", "--cases", cases, "--predictor", "agent", "--only", only, *extra]
         if mode != "none":
             cmd += ["--history", HISTORY, "--memory", mode]
         if model:

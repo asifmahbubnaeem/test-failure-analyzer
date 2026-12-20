@@ -31,6 +31,10 @@ inputs:
     description: Folder with the tested code (tests and app)
     required: false
     default: ""
+  page-dumps:
+    description: Folder of page dumps, one text file per failed test (what the page showed)
+    required: false
+    default: ""
   history:
     description: Folder of resolved past failures, so repeats are recognised
     required: false
@@ -111,6 +115,7 @@ runs:
         DIFF: ${{ inputs.diff }}
         SOURCE: ${{ inputs.source }}
         HISTORY: ${{ inputs.history }}
+        PAGE_DUMPS: ${{ inputs.page-dumps }}
         MODEL: ${{ inputs.model }}
       run: |
         set -euo pipefail
@@ -124,6 +129,7 @@ runs:
         [ -n "$DIFF" ] && args+=(--diff "$DIFF")
         [ -n "$SOURCE" ] && args+=(--source "$SOURCE")
         [ -n "$HISTORY" ] && args+=(--history "$HISTORY")
+        [ -n "$PAGE_DUMPS" ] && args+=(--page-dumps "$PAGE_DUMPS")
         python -m tfa "${args[@]}"
         cat "$out/verdict.md" >> "$GITHUB_STEP_SUMMARY"
         python - "$out/verdict.json" >> "$GITHUB_OUTPUT" <<'EOF'

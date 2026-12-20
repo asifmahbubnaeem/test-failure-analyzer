@@ -160,6 +160,8 @@ def main() -> int:
     ap.add_argument("--memory-timing", choices=["after", "first"], default="after",
                     help="after (default): the agent decides first, then memory is compared; first: past "
                          "failures go into the first message (weeks 3-4)")
+    ap.add_argument("--no-page-dumps", action="store_true",
+                    help="agent: hide the cases' page dumps, to compare with and without them")
     ap.add_argument("--memory-gate", choices=["on", "off"], default="on",
                     help="on (default): past failures that differ in a cause-deciding detail are set aside "
                     "(tfa.gate); off: the score alone decides, as before")
@@ -197,6 +199,8 @@ def main() -> int:
             trace: list = []
             try:
                 case = case_mod.load(cases_dir / case_id)
+                if args.no_page_dumps:
+                    case.page_dumps = {}
                 if args.predictor == "agent":
                     verdict, usage = agent.investigate(
                         case, client, trace, think_final=args.think, guard=not args.no_guardrails,
@@ -220,7 +224,8 @@ def main() -> int:
              + (" -guardrails" if args.no_guardrails and args.predictor == "agent" else "")
              + (f" +memory({args.memory}, {args.memory_timing}"
                 + (", reconcile" if args.memory_reconcile else "")
-                + (", no gate" if args.memory_gate == "off" else "") + ")" if memory else ""))
+                + (", no gate" if args.memory_gate == "off" else "") + ")" if memory else "")
+             + (" -page-dumps" if args.no_page_dumps else ""))
     summary, md = report(rows, label, args.model if args.predictor != "majority" else None,
                          memory.threshold if memory else None, round(time.time() - started, 1))
     out.mkdir(parents=True, exist_ok=True)
