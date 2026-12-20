@@ -1,0 +1,352 @@
+{
+  "summary": {
+    "predictor": "agent",
+    "model": "llama3.1:8b",
+    "cases": 8,
+    "scenarios": 4,
+    "accuracy": 0.875,
+    "scenario_weighted_accuracy": 0.875,
+    "consistent_scenarios": [
+      3,
+      4
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "flaky": {
+        "support": 4,
+        "precision": 0.8,
+        "recall": 1.0
+      },
+      "environment": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 0.75
+      }
+    },
+    "seconds_total": 9261.1,
+    "seconds_per_case": 1157.6,
+    "prompt_tokens_per_case": 13632,
+    "memory_threshold": null,
+    "tool_calls_per_case": 4.9,
+    "no_tool_calls": 0,
+    "tool_use": {
+      "read_source": 13,
+      "search_logs": 13,
+      "get_test_source": 6,
+      "get_rerun_result": 5,
+      "get_app_log_summary": 2
+    },
+    "model_only_accuracy": 0.875,
+    "memory_shown": {},
+    "memory_gated": {},
+    "guardrails_fired": {},
+    "verify_nudged": 0,
+    "memory_after": {
+      "agreed": 0,
+      "disagreed": 0,
+      "switched_to_memory": 0,
+      "kept_own": 0
+    },
+    "needs_review": {
+      "flagged": 0,
+      "flagged_and_wrong": 0,
+      "wrong": 1,
+      "wrong_and_flagged": 0,
+      "checked": 8
+    }
+  },
+  "rows": [
+    {
+      "case_id": "case-0017",
+      "scenario": "fl-cart-api-500",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.8,
+        "root_cause": "The failure is intermittent with no relevant change.",
+        "evidence": [
+          "0 of 2 failed tests failed again on rerun; 2 passed.",
+          "POST /api/cart/{item}: 7 of 17 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 1021.46,
+        "prompt_tokens": 13839,
+        "output_tokens": 231,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_rerun_result",
+          "read_source",
+          "get_test_source",
+          "get_test_source",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "flaky",
+        "guardrails": [],
+        "root_cause_category": "flaky",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0018",
+      "scenario": "fl-cart-api-500",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.8,
+        "root_cause": "The failure is intermittent with no relevant change, suggesting a timing or random server error.",
+        "evidence": [
+          "\"1 of 2 failed tests failed again on rerun; 1 passed.\"",
+          "\"HTTP status counts: {'200': 228, '303': 24, '500': 5}\"",
+          "\"Server errors by endpoint: POST /api/cart/{item}: 5 of 17 calls failed with a server error\""
+        ]
+      },
+      "usage": {
+        "seconds": 1155.77,
+        "prompt_tokens": 12659,
+        "output_tokens": 507,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "read_source",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "flaky",
+        "guardrails": [],
+        "root_cause_category": "flaky",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0019",
+      "scenario": "fl-slow-inventory",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.8,
+        "root_cause": "intermittent timing issue or random server errors",
+        "evidence": [
+          "2 of 4 failed tests failed again on rerun; 2 passed.",
+          "HTTP status counts: {'200': 244, '303': 24, '304': 6}",
+          "Server errors by endpoint: (none)"
+        ]
+      },
+      "usage": {
+        "seconds": 932.3299999999999,
+        "prompt_tokens": 11081,
+        "output_tokens": 215,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_rerun_result",
+          "read_source",
+          "search_logs",
+          "read_source",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "flaky",
+        "guardrails": [],
+        "root_cause_category": "flaky",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0020",
+      "scenario": "fl-slow-inventory",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.8,
+        "root_cause": "intermittent timing issues or random server errors",
+        "evidence": [
+          "2 of 4 failed tests failed again on rerun; 2 passed.",
+          "HTTP status counts: {'200': 237, '303': 26, '304': 6}",
+          "Server errors by endpoint: (none)"
+        ]
+      },
+      "usage": {
+        "seconds": 1339.02,
+        "prompt_tokens": 14603,
+        "output_tokens": 352,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_rerun_result",
+          "read_source",
+          "search_logs",
+          "read_source",
+          "get_test_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "flaky",
+        "guardrails": [],
+        "root_cause_category": "flaky",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0021",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.8,
+        "root_cause": "intermittent server errors on /checkout-step-two.html endpoint",
+        "evidence": [
+          "6x KeyError: b\\u2019TAX_RATE'",
+          "6x KeyError: \\u201cTAX_RATE\\u201d",
+          "HTTP status counts: {\\u2030 243, \\u2030 26, \\u2030 500}"
+        ]
+      },
+      "usage": {
+        "seconds": 1141.79,
+        "prompt_tokens": 14967,
+        "output_tokens": 296,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "flaky",
+        "guardrails": [],
+        "root_cause_category": "flaky",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0022",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.9,
+        "root_cause": "The TAX_RATE variable is missing in the application's environment.",
+        "evidence": [
+          "\"6x KeyError: b'TAX_RATE'\", \"6x KeyError: 'TAX_RATE'",
+          "HTTP status counts: {'200': 243, '303': 26, '500': 6}"
+        ]
+      },
+      "usage": {
+        "seconds": 846.73,
+        "prompt_tokens": 10547,
+        "output_tokens": 301,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "read_source",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0023",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.9,
+        "root_cause": "The database connection is refused due to a connection timeout.",
+        "evidence": [
+          "39x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "database not ready (attempt 10): connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused"
+        ]
+      },
+      "usage": {
+        "seconds": 1220.8799999999999,
+        "prompt_tokens": 13343,
+        "output_tokens": 204,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_rerun_result",
+          "read_source",
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0024",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.9,
+        "root_cause": "The PostgreSQL database is down or not reachable at port 5999.",
+        "evidence": [
+          "29x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "HTTP status counts: {'200': 77, '303': 29, '500': 29, '503': 1}",
+          "Server errors by endpoint:\nGET /inventory.html: 29 of 29 calls failed with a server error\nGET /healthz: 1 of 1 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 1602.9499999999998,
+        "prompt_tokens": 18019,
+        "output_tokens": 421,
+        "steps": 6,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_rerun_result",
+          "read_source",
+          "get_app_log_summary",
+          "get_app_log_summary"
+        ],
+        "nudges": 2,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    }
+  ]
+}
