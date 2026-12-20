@@ -1,0 +1,365 @@
+{
+  "summary": {
+    "predictor": "agent",
+    "model": "llama3.1:8b",
+    "cases": 8,
+    "scenarios": 4,
+    "accuracy": 0.25,
+    "scenario_weighted_accuracy": 0.25,
+    "consistent_scenarios": [
+      1,
+      4
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 0,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "test_bug": {
+        "support": 8,
+        "precision": 1.0,
+        "recall": 0.25
+      },
+      "flaky": {
+        "support": 0,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "environment": {
+        "support": 0,
+        "precision": 0.0,
+        "recall": 0.0
+      }
+    },
+    "seconds_total": 9895.6,
+    "seconds_per_case": 1236.9,
+    "prompt_tokens_per_case": 14058,
+    "memory_threshold": null,
+    "tool_calls_per_case": 4.9,
+    "no_tool_calls": 0,
+    "tool_use": {
+      "read_source": 16,
+      "get_test_source": 15,
+      "search_logs": 8
+    },
+    "model_only_accuracy": 0.25,
+    "memory_shown": {},
+    "memory_gated": {},
+    "guardrails_fired": {},
+    "verify_nudged": 0,
+    "memory_after": {
+      "agreed": 0,
+      "disagreed": 0,
+      "switched_to_memory": 0,
+      "kept_own": 0
+    },
+    "needs_review": {
+      "flagged": 0,
+      "flagged_and_wrong": 0,
+      "wrong": 6,
+      "wrong_and_flagged": 0,
+      "checked": 8
+    }
+  },
+  "rows": [
+    {
+      "case_id": "case-0009",
+      "scenario": "tb-checkout-locator",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.8,
+        "root_cause": "The test's own code or data is wrong, specifically the locator for the checkout button.",
+        "evidence": [
+          "The diff of this run's changes shows that there was a change in the `cart_page.py` file where the locator for the checkout button was updated from `[data-test='checkout']` to `[data-test='checkout-button']`. ",
+          "def proceed_to_checkout(self) -> None:\n  self.click_and_wait(self.CHECKOUT_BUTTON)",
+          "The source code of the first failing test shows that it is trying to click the checkout button on the cart page."
+        ]
+      },
+      "usage": {
+        "seconds": 1316.7900000000002,
+        "prompt_tokens": 15109,
+        "output_tokens": 468,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "get_test_source",
+          "search_logs",
+          "read_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "test_bug",
+        "guardrails": [],
+        "root_cause_category": "test_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0010",
+      "scenario": "tb-checkout-locator",
+      "expected": "test_bug",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.8,
+        "root_cause": "The test is failing consistently on rerun with a timeout error, but no relevant changes in code or configuration can explain it.",
+        "evidence": [
+          "4 of 4 failed tests failed again on rerun; 0 passed.",
+          "diff --git a/suite/tests/pages/cart_page.py b/suite/tests/pages/cart_page.py",
+          "The click_and_wait method is called on the CHECKOUT_BUTTON locator."
+        ]
+      },
+      "usage": {
+        "seconds": 1172.4499999999998,
+        "prompt_tokens": 13713,
+        "output_tokens": 411,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "get_test_source",
+          "search_logs",
+          "read_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "flaky",
+        "guardrails": [],
+        "root_cause_category": "flaky",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0011",
+      "scenario": "tb-confirmation-text",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.9,
+        "root_cause": "The test code is asserting the wrong string in the confirmation header text.",
+        "evidence": [
+          "assert 'ORDER PLACED' in complete.get_confirmation_header_text().upper()",
+          "def _start_checkout(page: Page) -> None:",
+          "    inventory_page = _login_and_add_items(page)",
+          "inventory_page.open_cart()"
+        ]
+      },
+      "usage": {
+        "seconds": 1021.91,
+        "prompt_tokens": 11662,
+        "output_tokens": 302,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "get_test_source",
+          "search_logs",
+          "read_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "test_bug",
+        "guardrails": [],
+        "root_cause_category": "test_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0012",
+      "scenario": "tb-confirmation-text",
+      "expected": "test_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.8,
+        "root_cause": "The application is behaving wrongly by not displaying the correct confirmation header text.",
+        "evidence": [
+          "assert 'ORDER PLACED' in complete.get_confirmation_header_text().upper()",
+          "def test_confirmation_screen_content(page: Page):",
+          "complete = CheckoutCompletePage(page)"
+        ]
+      },
+      "usage": {
+        "seconds": 888.96,
+        "prompt_tokens": 10504,
+        "output_tokens": 347,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "get_test_source",
+          "read_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0013",
+      "scenario": "tb-sort-direction",
+      "expected": "test_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.8,
+        "root_cause": "The application's sorting logic is incorrect.",
+        "evidence": [
+          "Expected sorted=['Canvas Tote Bag', 'Desk Lamp', 'Mechanical Keyboard', 'Notebook Set', 'Trail Water Bottle', 'Wireless Mouse'], got=['Wireless Mouse', 'Trail Water Bottle', 'Notebook Set', 'Mechanical Keyboard', 'Desk Lamp', 'Canvas Tote Bag']",
+          "inventory_page.sort_by(\"za\")",
+          "names = inventory_page.get_product_names()"
+        ]
+      },
+      "usage": {
+        "seconds": 1352.37,
+        "prompt_tokens": 16018,
+        "output_tokens": 449,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "get_test_source",
+          "search_logs",
+          "read_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0014",
+      "scenario": "tb-sort-direction",
+      "expected": "test_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.8,
+        "root_cause": "The application's logic for sorting products by name is incorrect.",
+        "evidence": [
+          "assert_sorted(names)",
+          "names = inventory_page.get_product_names()",
+          "Expected sorted=['Canvas Tote Bag', 'Desk Lamp', 'Mechanical Keyboard', 'Notebook Set', 'Trail Water Bottle', 'Wireless Mouse'], got=['Wireless Mouse', 'Trail Water Bottle', 'Notebook Set', ..."
+        ]
+      },
+      "usage": {
+        "seconds": 1000.05,
+        "prompt_tokens": 12065,
+        "output_tokens": 380,
+        "steps": 6,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0015",
+      "scenario": "tb-password-typo",
+      "expected": "test_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.8,
+        "root_cause": "The application under test behaves wrongly due to a change in app code.",
+        "evidence": [
+          "def wait_for_network_idle(page: Page, timeout: int = 10000) -> None:",
+          "    page.wait_for_load_state(\"networkidle\", timeout=timeout)",
+          "    # ...",
+          "    # Wait until the page has had no network activity for 500 ms."
+        ]
+      },
+      "usage": {
+        "seconds": 1353.6299999999999,
+        "prompt_tokens": 15236,
+        "output_tokens": 565,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "get_test_source",
+          "read_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0016",
+      "scenario": "tb-password-typo",
+      "expected": "test_bug",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.9,
+        "root_cause": "missing configuration or unreachable database/service",
+        "evidence": [
+          "HTTP status counts: {'200': 110}",
+          "Server errors by endpoint: (none)",
+          "Exceptions: (none)"
+        ]
+      },
+      "usage": {
+        "seconds": 1789.2,
+        "prompt_tokens": 18155,
+        "output_tokens": 608,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "read_source",
+          "get_test_source"
+        ],
+        "nudges": 1,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    }
+  ]
+}
