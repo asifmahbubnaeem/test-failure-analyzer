@@ -296,6 +296,21 @@ written after reading the lab's patches; the fresh set is its only out-of-sample
 small. Every past failure the gate sets aside is recorded (`memory_gated`) and named in the report,
 so a wrong removal can be seen. `--memory-gate off` restores the score-only behaviour.
 
+## Results, week 6: two models, and a flag for blaming the wrong side
+
+The same 24 cases, no memory, on qwen3:8b and llama3.1:8b
+(`evals/results/model-comparison-qwen3-llama3.1.md`): 18 vs 17 right, with opposite mistakes.
+qwen3 blames the test for app bugs; llama3.1 calls most test bugs product bugs (2 of 8 test bugs
+right). At least one of them is right on 23 of 24 cases. The root-cause review check flagged none of
+the 13 wrong verdicts.
+
+Both models' common mistake is finding the changed line and blaming the wrong side. So the analyzer
+now flags a test-bug verdict when the only change related to the failure is in app code, and the
+reverse (`side_conflict` in `tfa/guardrails.py`, using `tfa/relevance.py`). The verdict stands; the
+report says which files point the other way. On the recorded runs it catches 3 to 4 wrong verdicts
+per run and flags no right one, but on this lab that is fixed in advance by the relevance check,
+which was written here. Real CI runs are its test.
+
 ## Run it
 
 Python 3.11+, standard library only. The baseline and the agent need [Ollama](https://ollama.com)

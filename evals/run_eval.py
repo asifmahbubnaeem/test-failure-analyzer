@@ -123,7 +123,11 @@ def report(rows: list[dict], label: str, model: str | None, memory_threshold: fl
             md.append(f"- Told to check before copying a past match: {summary['verify_nudged']} cases")
         nr = summary["needs_review"]
         if nr["checked"]:
-            md.append(f"- Flagged for review (root cause disagrees with the verdict): {nr['flagged']} cases, "
+            side = [r for r in rows if r.get("usage", {}).get("side_conflict")]
+            if side:
+                md.append(f"- Of those, flagged because the related change is on the other side: {len(side)} cases, "
+                          f"{sum(r['predicted'] != r['expected'] for r in side)} of them wrong")
+            md.append(f"- Flagged for review (any reason): {nr['flagged']} cases, "
                       f"{nr['flagged_and_wrong']} of them wrong; {nr['wrong_and_flagged']} of {nr['wrong']} "
                       "wrong verdicts were flagged")
     md += ["", "| Category | Cases | Precision | Recall |", "| --- | --- | --- | --- |"]

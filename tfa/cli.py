@@ -54,6 +54,12 @@ def render(verdict: dict | None, usage: dict | None, case, model: str, note: str
         lines += [f"> **Needs review:** this investigation found a {LABELS[c['own']].lower()}, but a similar past "
                   f"failure was resolved as a {LABELS[c['past']].lower()}. One of them is wrong; check which "
                   "before acting.", ""]
+    elif usage and usage.get("side_conflict"):
+        s = usage["side_conflict"]
+        where = {"app": "application code", "test": "test code"}[s["related_change"]]
+        lines += [f"> **Needs review:** the verdict says {LABELS[s['verdict']].lower()}, but the only change "
+                  f"related to this failure is in {where} ({', '.join(f'`{f}`' for f in s['files'])}). "
+                  "Check which side is at fault before acting.", ""]
     elif usage and usage.get("memory_reconciled"):
         r = usage["memory_reconciled"]
         lines += [f"> **Needs review:** a similar past failure was resolved as a {LABELS[r['past']].lower()}, "

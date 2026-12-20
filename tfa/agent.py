@@ -129,6 +129,14 @@ def investigate(case: Case, client: Ollama, trace: list | None = None,
         usage["needs_review"] = guardrails.needs_review(verdict, root_category)
         trace.append({"kind": "root_check", "category": root_category, "needs_review": usage["needs_review"],
                       "seconds": reply.seconds})
+        # Does the verdict blame the side the related change is on? If not, flag it (tfa.relevance).
+        sig = signature.extract(case)
+        side = guardrails.side_conflict(verdict, sig)
+        if side:
+            usage["side_conflict"] = {"verdict": verdict.category, "related_change": side,
+                                      "files": sig.related_files}
+            usage["needs_review"] = True
+            trace.append({"kind": "side_check", **usage["side_conflict"]})
         if usage["guardrails"]:
             trace.append({"kind": "guardrail", "fired": usage["guardrails"], "category": verdict.category})
     if usage.get("memory_agrees") is False:

@@ -67,3 +67,24 @@ class RootCauseTests(unittest.TestCase):
         category, _ = guardrails.root_cause_category(self.TB, Bad())
         self.assertIsNone(category)
         self.assertFalse(guardrails.needs_review(self.TB, category))
+
+
+class SideConflictTests(unittest.TestCase):
+    def test_blaming_the_test_when_only_app_code_changed_is_flagged(self):
+        from tfa.signature import Signature
+        v = Verdict(category="test_bug", confidence=0.9, root_cause="the test reads the price text", evidence=["a"])
+        self.assertEqual(guardrails.side_conflict(v, Signature(related_files=["shop/static/shop.js"])), "app")
+
+    def test_blaming_the_app_when_only_test_code_changed_is_flagged(self):
+        from tfa.signature import Signature
+        v = Verdict(category="product_bug", confidence=0.9, root_cause="sorting is wrong", evidence=["a"])
+        self.assertEqual(guardrails.side_conflict(v, Signature(related_files=["suite/tests/test_suites/test_catalog.py"])), "test")
+
+    def test_no_flag_when_sides_agree_unknown_or_mixed_or_other_category(self):
+        from tfa.signature import Signature
+        tb = Verdict(category="test_bug", confidence=0.9, root_cause="x", evidence=["a"])
+        env = Verdict(category="environment", confidence=0.9, root_cause="x", evidence=["a"])
+        self.assertIsNone(guardrails.side_conflict(tb, Signature(related_files=["suite/tests/pages/cart_page.py"])))
+        self.assertIsNone(guardrails.side_conflict(tb, Signature()))
+        self.assertIsNone(guardrails.side_conflict(tb, Signature(related_files=["shop/app.py", "suite/tests/test_x.py"])))
+        self.assertIsNone(guardrails.side_conflict(env, Signature(related_files=["shop/app.py"])))

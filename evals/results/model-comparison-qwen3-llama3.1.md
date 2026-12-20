@@ -35,3 +35,17 @@ product_bug verdict when it is only in test code. Replayed on the recorded verdi
 | llama3.1:8b | 3 of 7 | 0 of 17 |
 
 Caveat: the relevance check was written on this lab, so these are in-sample numbers.
+
+## Shipped: the wrong-side flag (tfa/guardrails.py side_conflict)
+
+Counted on every recorded 24-case run. On this lab the flag's behaviour is fixed in advance: the
+relevance check reads the side right wherever it reads one, so it fires on every product/test swap
+except the password-typo cases and on no right verdict. These counts describe the lab; the real test
+is CI runs the check was not written on.
+
+| Run | Wrong verdicts | Caught by the side flag | Caught by the root-cause check | Side flags on right verdicts |
+| --- | --- | --- | --- | --- |
+| week 2 (qwen3, no memory) | 6 | 4 | 0 | 0 |
+| new-failure memory (qwen3) | 4 | 4 | 0 | 0 |
+| comparison: qwen3 | 6 | 4 | 0 | 0 |
+| comparison: llama3.1 | 7 | 3 | 0 | 0 |

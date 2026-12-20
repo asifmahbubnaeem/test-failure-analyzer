@@ -10,6 +10,7 @@ import json
 from dataclasses import replace
 
 from tfa.case import Case
+from tfa.gate import cause_side
 from tfa.schema import CATEGORIES, DEFINITIONS, Verdict
 from tfa.tools import _test_key
 
@@ -67,6 +68,23 @@ def root_cause_category(verdict: Verdict, client) -> tuple[str | None, object]:
     except (json.JSONDecodeError, AttributeError):
         category = None
     return (category if category in CATEGORIES else None), reply
+
+
+def side_conflict(verdict: Verdict, sig) -> str | None:
+    """The side of the related change ("app" or "test") when the verdict blames the other side.
+
+    A test_bug verdict whose only change related to the failure is in app code, or a product_bug
+    verdict whose only related change is in test code, is flagged for review, not changed: on the
+    lab both models' most common mistake was finding the right changed line and blaming the wrong
+    side (evals/results/model-comparison-qwen3-llama3.1.md). Replayed there, it flagged 7 of 13
+    wrong verdicts and none of 35 right ones; in-sample, since tfa.relevance was written on the lab.
+    No related file, or related changes on both sides, raises nothing."""
+    side = cause_side(sig)
+    if verdict.category == "test_bug" and side == "app":
+        return "app"
+    if verdict.category == "product_bug" and side == "test":
+        return "test"
+    return None
 
 
 def needs_review(verdict: Verdict, root_category: str | None) -> bool:
