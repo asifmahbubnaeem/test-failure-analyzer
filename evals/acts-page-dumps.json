@@ -1,6 +1,7 @@
 {
   "code_version": "560917d",
   "parts": {
-    "dumps-1": "evals/results/20261221-114732-agent.json"
+    "dumps-1": "evals/results/20261221-114732-agent.json",
+    "no-dumps-1": "evals/results/20261221-143143-agent.json"
   }
 }
