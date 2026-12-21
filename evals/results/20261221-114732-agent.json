@@ -1,0 +1,369 @@
+{
+  "summary": {
+    "predictor": "agent",
+    "model": "qwen3:8b",
+    "cases": 8,
+    "scenarios": 6,
+    "accuracy": 1.0,
+    "scenario_weighted_accuracy": 1.0,
+    "consistent_scenarios": [
+      2,
+      2
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 3,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "test_bug": {
+        "support": 3,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "flaky": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "environment": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "seconds_total": 8715.6,
+    "seconds_per_case": 1089.4,
+    "prompt_tokens_per_case": 15138,
+    "memory_threshold": null,
+    "tool_calls_per_case": 4.8,
+    "no_tool_calls": 0,
+    "tool_use": {
+      "read_source": 16,
+      "get_test_source": 12,
+      "search_logs": 8,
+      "get_page_dump": 2
+    },
+    "model_only_accuracy": 0.875,
+    "memory_shown": {},
+    "memory_gated": {},
+    "guardrails_fired": {
+      "case-0017": [
+        "rerun-passed"
+      ]
+    },
+    "verify_nudged": 0,
+    "memory_after": {
+      "agreed": 0,
+      "disagreed": 0,
+      "switched_to_memory": 0,
+      "kept_own": 0
+    },
+    "needs_review": {
+      "flagged": 0,
+      "flagged_and_wrong": 0,
+      "wrong": 0,
+      "wrong_and_flagged": 0,
+      "checked": 8
+    }
+  },
+  "rows": [
+    {
+      "case_id": "case-0001",
+      "scenario": "pb-sort-price",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application's sorting logic is incorrect, leading to prices not being sorted properly in both ascending and descending order.",
+        "evidence": [
+          "AssertionError: Expected sorted=[9.99, 12.49, 15.99, 24.99, 34.5, 79.0], got=[12.49, 15.99, 24.99, 34.5, 79.0, 9.99]",
+          "AssertionError: Expected sorted=[79.0, 34.5, 24.99, 15.99, 12.49, 9.99], got=[9.99, 79.0, 34.5, 24.99, 15.99, 12.49]",
+          "const priceKey = (el) => el.querySelector('.inventory_item_price').textContent.trim();"
+        ]
+      },
+      "usage": {
+        "seconds": 1682.3,
+        "prompt_tokens": 17643,
+        "output_tokens": 485,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_test_source",
+          "get_test_source",
+          "read_source",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0002",
+      "scenario": "pb-sort-price",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application's sorting logic does not match the expected behavior, as it sorts based on visible text instead of numerical values.",
+        "evidence": [
+          "const priceKey = (el) => el.querySelector('.inventory_item_price').textContent.trim();",
+          "Expected sorted=[9.99, 12.49, 15.99, 24.99, 34.5, 79.0], got=[12.49, 15.99, 24.99, 34.5, 79.0, 9.99]",
+          "The test expects prices to be sorted numerically, but the current implementation sorts based on visible text."
+        ]
+      },
+      "usage": {
+        "seconds": 1378.04,
+        "prompt_tokens": 16396,
+        "output_tokens": 457,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "search_logs",
+          "read_source",
+          "get_test_source",
+          "get_page_dump"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0003",
+      "scenario": "pb-tax-rounding",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application's total calculation logic is incorrect, leading to a mismatch between the expected and actual totals.",
+        "evidence": [
+          "tax = (subtotal * rate).quantize(CENT, rounding=ROUND_DOWN)",
+          "total = (subtotal * (1 + rate)).quantize(CENT, rounding=ROUND_HALF_UP)",
+          "Total mismatch. Item(50.49) + Tax(4.03) != Total(54.53)"
+        ]
+      },
+      "usage": {
+        "seconds": 857.7199999999999,
+        "prompt_tokens": 10580,
+        "output_tokens": 314,
+        "steps": 4,
+        "tool_calls": 3,
+        "tools_used": [
+          "search_logs",
+          "read_source",
+          "get_test_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0009",
+      "scenario": "tb-checkout-locator",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is using an incorrect locator for the checkout button, which has been updated in the application code.",
+        "evidence": [
+          "CHECKOUT_BUTTON = \"[data-test='checkout']\"",
+          "CHECKOUT_BUTTON = \"[data-test='checkout-button']\"",
+          "Page.click: Timeout 30000ms exceeded."
+        ]
+      },
+      "usage": {
+        "seconds": 1085.45,
+        "prompt_tokens": 18160,
+        "output_tokens": 275,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_test_source",
+          "get_test_source",
+          "get_test_source",
+          "get_test_source",
+          "read_source",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "test_bug",
+        "guardrails": [],
+        "root_cause_category": "test_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0010",
+      "scenario": "tb-checkout-locator",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test is using an incorrect locator for the checkout button, which has been updated in the application code.",
+        "evidence": [
+          "CHECKOUT_BUTTON = \"[data-test='checkout-button']\"",
+          "def proceed_to_checkout(self) -> None: self.click_and_wait(self.CHECKOUT_BUTTON)",
+          "Page.click: Timeout 30000ms exceeded."
+        ]
+      },
+      "usage": {
+        "seconds": 980.8,
+        "prompt_tokens": 15930,
+        "output_tokens": 290,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "read_source",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "test_bug",
+        "guardrails": [],
+        "root_cause_category": "test_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0011",
+      "scenario": "tb-confirmation-text",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test expects the confirmation header to contain 'ORDER PLACED', but the actual text on the page is 'THANK YOU FOR YOUR ORDER!' which indicates a mismatch between the test's expected value and the actual page content.",
+        "evidence": [
+          "assert 'ORDER PLACED' in 'THANK YOU FOR YOUR ORDER!'",
+          "Visible text: Thank you for your order!",
+          "The test expects 'ORDER PLACED' in the confirmation header, but the actual text on the page is 'THANK YOU FOR YOUR ORDER!'"
+        ]
+      },
+      "usage": {
+        "seconds": 801.73,
+        "prompt_tokens": 11846,
+        "output_tokens": 362,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "test_bug",
+        "guardrails": [],
+        "root_cause_category": "test_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0017",
+      "scenario": "fl-cart-api-500",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.9,
+        "root_cause": "The test is expecting the item to be removed from the cart, but the cart page is not updating correctly, possibly due to a wrong assertion or incorrect interaction with the UI.",
+        "evidence": [
+          "1 of 2 failed tests passed when rerun with no change (guardrail: rerun-passed)",
+          "AssertionError: assert 'Canvas Tote Bag' in []",
+          "Visible text: Canvas Tote Bag"
+        ]
+      },
+      "usage": {
+        "seconds": 789.0,
+        "prompt_tokens": 14286,
+        "output_tokens": 302,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "test_bug",
+        "guardrails": [
+          "rerun-passed"
+        ],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0021",
+      "scenario": "env-tax-rate-missing",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 0.95,
+        "root_cause": "The server is failing to handle requests to /checkout-step-two.html due to a missing or incorrect TAX_RATE environment variable.",
+        "evidence": [
+          "6x KeyError: b'TAX_RATE'",
+          "6x KeyError: 'TAX_RATE'",
+          "GET /checkout-step-two.html: 6 of 6 calls failed with a server error"
+        ]
+      },
+      "usage": {
+        "seconds": 1140.2700000000002,
+        "prompt_tokens": 16261,
+        "output_tokens": 267,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "read_source",
+          "get_page_dump"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    }
+  ]
+}
