@@ -1,0 +1,362 @@
+{
+  "summary": {
+    "predictor": "agent",
+    "model": "qwen3:8b",
+    "cases": 8,
+    "scenarios": 4,
+    "accuracy": 0.75,
+    "scenario_weighted_accuracy": 0.75,
+    "consistent_scenarios": [
+      2,
+      4
+    ],
+    "no_answer": 0,
+    "per_category": {
+      "product_bug": {
+        "support": 2,
+        "precision": 0.5,
+        "recall": 0.5
+      },
+      "test_bug": {
+        "support": 2,
+        "precision": 0.5,
+        "recall": 0.5
+      },
+      "flaky": {
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "environment": {
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "seconds_total": 8254.8,
+    "seconds_per_case": 1031.8,
+    "prompt_tokens_per_case": 13334,
+    "memory_threshold": null,
+    "tool_calls_per_case": 3.6,
+    "no_tool_calls": 0,
+    "tool_use": {
+      "search_logs": 10,
+      "get_test_source": 6,
+      "read_source": 6,
+      "get_page_dump": 4,
+      "get_rerun_result": 3
+    },
+    "model_only_accuracy": 0.75,
+    "memory_shown": {},
+    "memory_gated": {},
+    "guardrails_fired": {},
+    "verify_nudged": 0,
+    "memory_after": {
+      "agreed": 0,
+      "disagreed": 0,
+      "switched_to_memory": 0,
+      "kept_own": 0
+    },
+    "needs_review": {
+      "flagged": 1,
+      "flagged_and_wrong": 1,
+      "wrong": 2,
+      "wrong_and_flagged": 1,
+      "checked": 8
+    }
+  },
+  "rows": [
+    {
+      "case_id": "case-0007",
+      "scenario": "pb-checkout-validation",
+      "expected": "product_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application's validation logic for required fields now checks for `None` instead of empty strings, leading to no error message when empty strings are submitted.",
+        "evidence": [
+          "if firstName is None: error = \"Error: First name is required.\"",
+          "The test is sending empty strings, which are not None, leading to no error message.",
+          "The application log shows no errors, indicating the issue is in the application's behavior."
+        ]
+      },
+      "usage": {
+        "seconds": 1231.5099999999998,
+        "prompt_tokens": 18260,
+        "output_tokens": 357,
+        "steps": 6,
+        "tool_calls": 5,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "read_source",
+          "search_logs",
+          "get_rerun_result"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0008",
+      "scenario": "pb-checkout-validation",
+      "expected": "product_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The test expects an error message when required fields are missing, but the application does not display any error message.",
+        "evidence": [
+          "The test code is looking for an error message that is not present.",
+          "The application log summary shows no exceptions or errors related to the test failure.",
+          "The page showed no visible form fields and no error message after submitting empty fields."
+        ]
+      },
+      "usage": {
+        "seconds": 1045.12,
+        "prompt_tokens": 14466,
+        "output_tokens": 286,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "get_page_dump"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "test_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": true,
+        "side_conflict": {
+          "verdict": "test_bug",
+          "related_change": "app",
+          "files": [
+            "shop/app.py"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "case-0015",
+      "scenario": "tb-password-typo",
+      "expected": "test_bug",
+      "predicted": "product_bug",
+      "verdict": {
+        "category": "product_bug",
+        "confidence": 0.95,
+        "root_cause": "The application incorrectly rejects a valid login attempt due to a typo in the password field.",
+        "evidence": [
+          "Error: Invalid username or password.",
+          "Lab accounts: standard_user, locked_out_user (password: lab_password)",
+          "password = 'lab_pasword' (misspelled)"
+        ]
+      },
+      "usage": {
+        "seconds": 1058.41,
+        "prompt_tokens": 15376,
+        "output_tokens": 360,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "search_logs",
+          "read_source",
+          "get_test_source",
+          "get_page_dump"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "product_bug",
+        "guardrails": [],
+        "root_cause_category": "product_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0016",
+      "scenario": "tb-password-typo",
+      "expected": "test_bug",
+      "predicted": "test_bug",
+      "verdict": {
+        "category": "test_bug",
+        "confidence": 0.95,
+        "root_cause": "The 'standard_user' password in the test data is misspelled, leading to login failure.",
+        "evidence": [
+          "Error: Invalid username or password.",
+          "password\": \"lab_pasword\"",
+          "assert 0 > 0"
+        ]
+      },
+      "usage": {
+        "seconds": 932.0500000000001,
+        "prompt_tokens": 12179,
+        "output_tokens": 263,
+        "steps": 4,
+        "tool_calls": 3,
+        "tools_used": [
+          "search_logs",
+          "get_test_source",
+          "read_source"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "test_bug",
+        "guardrails": [],
+        "root_cause_category": "test_bug",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0019",
+      "scenario": "fl-slow-inventory",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.95,
+        "root_cause": "Intermittent timing issues or race conditions causing timeout errors in test execution.",
+        "evidence": [
+          "All failed tests passed on rerun, indicating the failures were intermittent.",
+          "TimeoutError: Page.click: Timeout 30000ms exceeded.",
+          "Rerun of the failed tests: 0 of 5 failed tests failed again on rerun; 5 passed."
+        ]
+      },
+      "usage": {
+        "seconds": 899.35,
+        "prompt_tokens": 12791,
+        "output_tokens": 286,
+        "steps": 5,
+        "tool_calls": 4,
+        "tools_used": [
+          "get_test_source",
+          "get_page_dump",
+          "search_logs",
+          "get_rerun_result"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "flaky",
+        "guardrails": [],
+        "root_cause_category": "flaky",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0020",
+      "scenario": "fl-slow-inventory",
+      "expected": "flaky",
+      "predicted": "flaky",
+      "verdict": {
+        "category": "flaky",
+        "confidence": 0.9,
+        "root_cause": "The failure is intermittent and likely due to timing issues or race conditions in the test execution.",
+        "evidence": [
+          "1 of 4 failed tests failed again on rerun; 3 passed.",
+          "TimeoutError: Page.click: Timeout 30000ms exceeded.",
+          "The same requests sometimes succeed and sometimes fail."
+        ]
+      },
+      "usage": {
+        "seconds": 1068.63,
+        "prompt_tokens": 16750,
+        "output_tokens": 303,
+        "steps": 6,
+        "tool_calls": 6,
+        "tools_used": [
+          "get_rerun_result",
+          "get_test_source",
+          "read_source",
+          "search_logs",
+          "search_logs",
+          "get_page_dump"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "flaky",
+        "guardrails": [],
+        "root_cause_category": "flaky",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0023",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 1.0,
+        "root_cause": "The application is unable to connect to the database due to a connection refused error, causing server errors.",
+        "evidence": [
+          "29x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "GET /inventory.html: 29 of 29 calls failed with a server error",
+          "HTTP status counts: {'200': 77, '303': 29, '500': 29, '503': 1}"
+        ]
+      },
+      "usage": {
+        "seconds": 868.62,
+        "prompt_tokens": 9226,
+        "output_tokens": 311,
+        "steps": 3,
+        "tool_calls": 2,
+        "tools_used": [
+          "search_logs",
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    },
+    {
+      "case_id": "case-0024",
+      "scenario": "env-database-down",
+      "expected": "environment",
+      "predicted": "environment",
+      "verdict": {
+        "category": "environment",
+        "confidence": 1.0,
+        "root_cause": "The PostgreSQL database is not running or not accessible at '127.0.0.1:5999', causing the application to fail.",
+        "evidence": [
+          "29x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused",
+          "GET /inventory.html: 29 of 29 calls failed with a server error",
+          "Exceptions: 29x psycopg.OperationalError: connection failed: connection to server at \"127.0.0.1\", port 5999 failed: Connection refused"
+        ]
+      },
+      "usage": {
+        "seconds": 1150.89,
+        "prompt_tokens": 7623,
+        "output_tokens": 325,
+        "steps": 2,
+        "tool_calls": 1,
+        "tools_used": [
+          "search_logs"
+        ],
+        "nudges": 0,
+        "memory_shown": [],
+        "verify_nudged": false,
+        "model_category": "environment",
+        "guardrails": [],
+        "root_cause_category": "environment",
+        "needs_review": false
+      }
+    }
+  ]
+}
