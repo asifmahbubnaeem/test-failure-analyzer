@@ -4,21 +4,31 @@ An AI agent that reads a failed CI run and says **why** it failed: a bug in the 
 the test, a flaky test, a broken environment, or a CI infrastructure problem. Every version is
 scored against labelled failures before it ships.
 
-**Status: week 5 of 6.** It now runs in CI as a GitHub Action and comments its verdict on pull
-requests ([example](https://github.com/asifmahbubnaeem/tfa-failure-lab/pull/1)). A hand-written agent loop in which qwen3:8b investigates with read-only
-tools (rerun results, the run's diff, test and app source, log search), then gives one validated
-verdict, which a deterministic guardrail checks. Since week 3 it also remembers resolved past
-failures, and code makes it check a remembered answer against the new failure before using it.
-On 24 labelled failures:
+**Status: v0.2.0.** It runs in CI as a GitHub Action, posts its verdict to the job summary and,
+on pull requests, as a comment ([example](https://github.com/asifmahbubnaeem/tfa-failure-lab/pull/1)).
+A hand-written agent loop in which qwen3:8b investigates with read-only tools (rerun results, the
+run's diff, test and app source, log search, what the page showed when a test failed) and gives one
+validated verdict. Code then checks it:
 
-| | Accuracy |
+- **Rerun rule:** a failed test that passed on rerun is flaky, whatever the model concluded.
+- **Wrong-side flag:** a test-bug verdict when the only change related to the failure is in app
+  code (or the reverse) is flagged for review.
+- **Memory with a cause gate:** a resolved past failure is matched only if the details that decide
+  a cause agree (rerun outcome, server errors, side of the related change). Memory never changes a
+  verdict; a disagreement flags it.
+
+On the lab's labelled failures:
+
+| | Right |
 | --- | --- |
-| One-prompt baseline | 50% |
-| Agent (week 2) | 75% |
-| Agent with memory, failure not seen before | 83% |
-| Agent with memory shown first, failure seen before (weeks 3-4) | 100%, but it copied a planted wrong memory in 6 of 8 cases |
-| **Agent now: decides first, memory only flags a disagreement** | **83%**, and on correct history every wrong verdict is flagged; 7 of 8 right with wrong memories |
+| One-prompt baseline (v2 cases) | 12 of 24 (50%) |
+| Agent, week 2 (v2 cases) | 18 of 24 (75%) |
+| **Agent now, same v2 cases** | **18 of 24 (75%)** |
+| Agent now, v3 cases (the same scenarios, recollected; with or without page dumps) | 21 of 24 (88%) |
+| Wrong verdicts the wrong-side flag caught (v3 cases, both runs) | 5 of 6, no right verdict flagged |
+| Near-miss decoys memory showed, before and after the cause gate | 10 of 12, then 0 of 12 |
 
+The agent's own accuracy has not moved since week 2: on the same cases it gets the same 18 right. What changed is what checks it. The v3 runs scored higher because they differ from the v2 runs, not because the analyzer improved. Every number comes from the lab it was developed on, so read it as a direction, not a guarantee.
 24 cases from 12 scenarios is a small set. The agent's gain over the baseline (10 cases it gets
 right that the baseline misses, 4 the other way) gives an exact McNemar p of about 0.18, and the
 two runs of a scenario are not independent. Read the differences as directions, not proof; a
@@ -45,7 +55,7 @@ job summary and, on pull requests, as a comment.
         with:
           name: test-reports
           path: run
-      - uses: asifmahbubnaeem/test-failure-analyzer@main
+      - uses: asifmahbubnaeem/test-failure-analyzer@v0.2.0
         with:
           junit: run/junit.xml
           rerun: run/rerun.xml         # failed tests rerun once: strongly recommended
@@ -62,12 +72,14 @@ job summary and, on pull requests, as a comment.
 | `app-log` | no | The application's log during the tests |
 | `diff` | no | What changed in this run, as a diff |
 | `source` | no | Folder with the tested code |
+| `page-dumps` | no | Folder with one text file per failed test: what its page showed (see the lab's `suite/tests/conftest.py`) |
 | `history` | no | Folder of resolved past failures, so repeats are recognised |
 | `model` | no | Ollama model, default `qwen3:8b` |
 | `comment` | no | Comment on the PR, default `true` |
 
-Outputs: `category`, `needs-review` (the verdict and its own root cause disagree) and
-`verdict-json`. The step never fails your pipeline: if it can't analyze, it says so in the summary.
+Outputs: `category`, `needs-review` (true when a check disagrees with the verdict: the related
+change is on the other side, the root cause reads like another category, or a similar past
+failure was resolved differently; the report says which) and `verdict-json`. The step never fails your pipeline: if it can't analyze, it says so in the summary.
 
 On the lab's demo PR, a tax-rounding bug, the whole job took 7.5 minutes on a standard GitHub
 runner: 36 s to install Ollama, seconds to download the 5.2 GB model (cached after the first run),
@@ -129,8 +141,10 @@ What the numbers say:
 - **Product bug vs test bug is the remaining weakness.** Four of six misses are on that line, most
   of them timeouts: when the app fails to show a validation error, the model blames the test's
   waiting logic.
-- **An 8B model is not stable on near-identical failures.** In three scenarios the two runs, which
-  differ only in an unrelated change, got different verdicts.
+- **Near-identical failures can get different verdicts.** In three scenarios the two runs, which
+  differ only in an unrelated change, got different verdicts. Week 6 showed this is not sampling:
+  the same case gives the same verdict every time at temperature 0, so the unrelated change is
+  what moves the answer.
 - **It costs about 7× the time and 15× the tokens of the baseline.**
 
 The early agent versions scored 0 of 4 and then 2 of 4 on a four-case smoke set; their runs and
@@ -233,7 +247,7 @@ and nothing was flagged.
 New-failure mode was not rerun: no match is shown there, so verify-before-copy never acts, and the
 flag does not change verdicts.
 
-## Results, week 6 (in progress): what if a memory is wrong?
+## Results, week 6: what if a memory is wrong?
 
 Readers of the week 4 write-up pointed out that a check which can't disagree is just a receipt: in
 week 4 every memory was correct, so every check agreed. So I planted wrong, plausible resolutions
@@ -310,6 +324,27 @@ reverse (`side_conflict` in `tfa/guardrails.py`, using `tfa/relevance.py`). The 
 report says which files point the other way. On the recorded runs it catches 3 to 4 wrong verdicts
 per run and flags no right one, but on this lab that is fixed in advance by the relevance check,
 which was written here. Real CI runs are its test.
+
+### Page dumps, and a determinism check
+
+Suggested by a reader (Remy Calder). **Determinism:** qwen3 gave the same verdict on all 24 cases in
+two runs three weeks apart (`evals/results/determinism-qwen3-week2-vs-week6.md`). **Page dumps:**
+the lab's suite now writes what each failed test's page showed (URL, visible text, form fields,
+passwords masked), and the agent reads it. On 24 recollected cases (`tfa-failure-lab/cases-v3`),
+each run with and without the dumps: 21 of 24 both ways. The dumps fixed two verdicts and broke
+two; in one, the model saw the item still in the cart and never opened the code change. All six
+mistakes were product bug vs test bug, and the wrong-side flag caught five
+(`evals/results/page-dumps-comparison.md`). The v3 cases replay the same code changes as the v2
+cases the flag was written on, so that is not an out-of-sample test.
+
+## Limits
+
+- **Measured on one lab.** It has not yet been scored on another project's failures.
+- **Slow on a CPU:** about 7.5 minutes per failed run on a standard GitHub runner, 16 on a laptop.
+- **A small local model:** right on roughly 75 to 88% of the lab's cases; product bug vs test bug
+  is where it goes wrong, which is what the wrong-side flag is for.
+- **The wrong-side flag needs words in common** between a change and its failure: a typo in test
+  data, for example, gives it nothing to go on.
 
 ## Run it
 
