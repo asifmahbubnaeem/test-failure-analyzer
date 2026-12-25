@@ -5,7 +5,8 @@
     "no-dumps-1": "evals/results/20261221-143143-agent.json",
     "dumps-2": "evals/results/20261221-165333-agent.json",
     "no-dumps-2": "evals/results/20261221-190327-agent.json",
-    "dumps-3": "evals/results/20261224-103626-agent.json"
+    "dumps-3": "evals/results/20261224-103626-agent.json",
+    "no-dumps-3": "evals/results/20261225-110358-agent.json"
   },
   "merged-dumps": "evals/results/20261221-114732-agent-merged.json"
 }
