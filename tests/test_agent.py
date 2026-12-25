@@ -171,3 +171,16 @@ if __name__ == "__main__":
         model = ScriptedModel([call("finish")], FINAL, root="product_bug")
         verdict, usage = agent.investigate(load(V2 / "case-0101"), model, guard=False)
         self.assertEqual((verdict.category, model.root_requests), ("test_bug", []))
+
+
+class SourcePathTests(unittest.TestCase):
+    """read_source must work on any repository layout, not just the lab's."""
+
+    def test_a_path_is_found_however_much_of_it_is_given(self):
+        t = Tools(load(V2 / "case-0026"))
+        for p in ("tests/test_suites/test_catalog.py", "repo/suite/tests/test_suites/test_catalog.py", "test_catalog.py"):
+            self.assertIn("from playwright", t.call("read_source", {"path": p}), p)
+
+    def test_a_missing_file_names_what_the_snapshot_has(self):
+        out = Tools(load(V2 / "case-0026")).call("read_source", {"path": "src/nothing.py"})
+        self.assertIn("the snapshot has: shop/, tests/", out)

@@ -38,10 +38,10 @@ class Tools:
          {"path": ("string", "optional: only the diff for this file", False)}),
         ("get_test_source", "Source code of a failing test, plus the helper functions in its file that it calls.",
          {"test": ("string", "the test name as shown in the failures list", True)}),
-        ("read_source", "Read a file from the tested code: test code under tests/, app code under shop/. "
-         "The diff names test files suite/tests/...; both spellings work. "
+        ("read_source", "Read a file from the tested code (test code and app code), by its path as the "
+         "diff or the failures name it. "
          "Give a function or class name to read just that part.",
-         {"path": ("string", "e.g. tests/pages/cart_page.py or shop/app.py", True),
+         {"path": ("string", "a path from the diff or a stack trace, e.g. src/cart.py or tests/test_cart.py", True),
           "symbol": ("string", "optional: function or class name", False)}),
         ("search_logs", "Lines containing some text, from the test log or the application log, with counts.",
          {"text": ("string", "text to look for, not a regex", True),
@@ -137,12 +137,19 @@ class Tools:
         if root is None:
             raise FileNotFoundError("no source snapshot for this run")
         rel = rel.strip().lstrip("/")
-        if rel.startswith("suite/"):  # diffs name test files from the repository root
-            rel = rel[len("suite/"):]
-        f = (root / rel).resolve()
-        if root.resolve() not in f.parents or not f.is_file():
-            raise FileNotFoundError(f"no file {rel!r}; files are under tests/ and shop/")
-        return f
+        base = root.resolve()
+        # A diff names files from the repository root, a snapshot may start lower down (and the
+        # reverse): try the path as given, then with leading folders dropped, then by its ending.
+        parts = Path(rel).parts
+        for i in range(len(parts)):
+            f = (root / Path(*parts[i:])).resolve()
+            if base in f.parents and f.is_file():
+                return f
+        hits = sorted(p for p in root.rglob(Path(rel).name) if p.is_file() and str(p).endswith(rel.split("/", 1)[-1]))
+        if len(hits) == 1:
+            return hits[0]
+        tops = ", ".join(sorted(p.name + "/" for p in root.iterdir() if p.is_dir())[:8])
+        raise FileNotFoundError(f"no file {rel!r}; the snapshot has: {tops}")
 
     def t_read_source(self, path: str, symbol: str = "") -> str:
         try:

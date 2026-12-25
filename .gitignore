@@ -3,4 +3,5 @@ __pycache__/
 .venv/
 *.egg-info/
 build/
-evals/acts.log
+evals/acts*.log
+evals/*-smoke.log
