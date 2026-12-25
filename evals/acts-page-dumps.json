@@ -8,5 +8,6 @@
     "dumps-3": "evals/results/20261224-103626-agent.json",
     "no-dumps-3": "evals/results/20261225-110358-agent.json"
   },
-  "merged-dumps": "evals/results/20261221-114732-agent-merged.json"
+  "merged-dumps": "evals/results/20261221-114732-agent-merged.json",
+  "merged-no-dumps": "evals/results/20261221-143143-agent-merged.json"
 }
