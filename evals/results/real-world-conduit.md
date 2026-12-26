@@ -11,6 +11,7 @@ neutral commit message; the analyzer sees only what the CI run produces.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-12-26 | v0.2.0 | test bug: a page-object locator typo, `getByRole('button')` -> `getByRole('buton')` in `pages/ArticlePage.ts`; the delete-article test fails in all 3 browsers | product bug, "the delete button is not properly rendered", confidence 95% | none | **wrong, unflagged** |
 | 2 | 2026-12-26 | v0.2.1 | test bug: the login token's localStorage key misspelled in `utils/constants.ts` (`'jwtToken'` -> `'jwt-token'`); every test that calls the API with the saved login fails (8 tests x 3 browsers) with `Could not find "jwt-token" in storage state` | product bug ("the tests consistently fail on rerun, indicating a product bug") | **wrong-side flag: "the only change related to this failure is in test code (`utils/constants.ts`)"** | **wrong, flagged** |
+| 3 | 2026-12-27 | v0.2.1 | test bug, two changes in one commit (read from the failures; owner to confirm): an expected URL in `tests/create-article.spec.ts` (`/\/editor$/` -> `/\/editors$/`, 2 tests) and the `slugify()` helper in `utils/test-data.ts` joining words with `_` instead of `-` (1 test); 3 tests x 3 browsers | test bug, "the test is expecting a URL with '/editors' instead of the correct '/editor' path", confidence 95% | none (none needed: verdict and related change agree) | **right category; names one of the two changes** |
 
 Run 1 ([run 51836489471](https://github.com/asifmahbubnaeem/playwright-with-typescript/actions/runs/51836489471)), three causes:
 1. `get_test_source` turned the Playwright id `delete-article.spec.ts::Delete Article › ...` into the
@@ -37,5 +38,10 @@ test vs app). The flag linked the changed file to the failure through shared wor
 workflow declares `test-paths: tests/ pages/ fixtures/ utils/`; by default `utils/` would count as
 app code and the flag would have stayed silent.
 
-So far on this project: 2 runs, 0 right verdicts, 1 of 2 wrong verdicts flagged (both by the
-version current at the time: run 1 on v0.2.0 unflagged, run 2 on v0.2.1 flagged).
+Run 3 ([run 51992652862](https://github.com/asifmahbubnaeem/playwright-with-typescript/actions/runs/51992652862)):
+a wrong expected value in a spec, plus a helper bug. Right category, quoting the changed assertion
+line; it did not mention the slugify change behind the third failing test, so a person fixing only
+what it named would still see one test fail.
+
+So far on this project: 3 runs. Verdicts right 1 of 3. Wrong verdicts flagged 1 of 2 (run 1 on
+v0.2.0 unflagged; run 2 on v0.2.1 flagged). No right verdict flagged.
