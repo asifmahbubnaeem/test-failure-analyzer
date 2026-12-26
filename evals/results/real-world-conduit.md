@@ -13,6 +13,7 @@ neutral commit message; the analyzer sees only what the CI run produces.
 | 2 | 2026-12-26 | v0.2.1 | test bug: the login token's localStorage key misspelled in `utils/constants.ts` (`'jwtToken'` -> `'jwt-token'`); every test that calls the API with the saved login fails (8 tests x 3 browsers) with `Could not find "jwt-token" in storage state` | product bug ("the tests consistently fail on rerun, indicating a product bug") | **wrong-side flag: "the only change related to this failure is in test code (`utils/constants.ts`)"** | **wrong, flagged** |
 | 3 | 2026-12-27 | v0.2.1 | test bug, two changes in one commit (read from the failures; owner to confirm): an expected URL in `tests/create-article.spec.ts` (`/\/editor$/` -> `/\/editors$/`, 2 tests) and the `slugify()` helper in `utils/test-data.ts` joining words with `_` instead of `-` (1 test); 3 tests x 3 browsers | test bug, "the test is expecting a URL with '/editors' instead of the correct '/editor' path", confidence 95% | none (none needed: verdict and related change agree) | **right category; names one of the two changes** |
 | 4 | 2026-12-27 | v0.2.1 | environment (label committed before the run, a8392bb): CI login secrets set to an account that does not exist; empty commit | flaky, "the test timeout is intermittent", confidence 90% | none | **wrong, unflagged; caused by an analyzer bug** |
+| 3b | 2026-12-27 | v0.2.2 | the same two test-bug changes as run 3, still in the code; this commit changed only the workflow, so the diff does not contain the cause | test bug, citing both the slug assertion and the `/editors` assertion, confidence 95% | none | **right; both causes now cited** |
 
 Run 1 ([run 51836489471](https://github.com/asifmahbubnaeem/playwright-with-typescript/actions/runs/51836489471)), three causes:
 1. `get_test_source` turned the Playwright id `delete-article.spec.ts::Delete Article › ...` into the
@@ -54,7 +55,14 @@ tool lacked the check. Fixed in v0.2.2: an incomplete rerun is reported as incom
 passing (tests/test_playwright_ts.py, EmptyRerunTests). Whether the model then finds "environment"
 is untested.
 
-So far on this project: 4 runs. Verdicts right 1 of 4. Wrong verdicts flagged 1 of 3 (run 1 on
+Run 3b ([run 52002580389](https://github.com/asifmahbubnaeem/playwright-with-typescript/actions/runs/52002580389)):
+meant as a re-test of run 4, but the login worked (the fake secrets were no longer in effect) and run
+3's two changes had not been undone, so it failed exactly as run 3 did. Its diff held only a workflow
+change, so the analyzer had to find the cause in the test code, not the diff. It did, and this time
+named both the slug assertion and the `/editors` assertion. Not a new kind of break; recorded because
+the cause was outside the diff.
+
+So far on this project: 4 runs (plus 3b). Verdicts right 1 of 4. Wrong verdicts flagged 1 of 3 (run 1 on
 v0.2.0 unflagged; run 2 on v0.2.1 flagged). No right verdict flagged.
 
 ## Run 4: label written before the run (break made by Claude, at the owner's request)
