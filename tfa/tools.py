@@ -95,6 +95,13 @@ class Tools:
         rerun = self.case.rerun
         if rerun is None:
             return "No rerun was recorded for this run."
+        total = len(self.case.report.failures)
+        if rerun.tests < total:
+            # A rerun that ran fewer tests than failed (e.g. "No tests found") says nothing about
+            # whether they pass on a second try. Counting every test missing from its failures as
+            # "passed" once turned an empty rerun into "flaky" (real-world run 4).
+            return (f"The rerun ran {rerun.tests} test(s) for {total} failed test(s), so it is incomplete and "
+                    "says nothing about whether they pass on a second try. Do not treat it as passing.")
         again = {_test_key(f.test) for f in rerun.failures}
         lines, n_again = [], 0
         for f in self.case.report.failures:
@@ -103,7 +110,6 @@ class Tools:
                 lines.append(f"- failed again: {f.test}")
             else:
                 lines.append(f"- passed on rerun: {f.test}")
-        total = len(self.case.report.failures)
         return f"{n_again} of {total} failed tests failed again on rerun; {total - n_again} passed.\n" + "\n".join(lines)
 
     def _diff_files(self) -> list[tuple[str, str]]:

@@ -4,7 +4,7 @@ An AI agent that reads a failed CI run and says **why** it failed: a bug in the 
 the test, a flaky test, a broken environment, or a CI infrastructure problem. Every version is
 scored against labelled failures before it ships.
 
-**Status: v0.2.1.** It runs in CI as a GitHub Action, posts its verdict to the job summary and,
+**Status: v0.2.2.** It runs in CI as a GitHub Action, posts its verdict to the job summary and,
 on pull requests, as a comment ([example](https://github.com/asifmahbubnaeem/tfa-failure-lab/pull/1)).
 A hand-written agent loop in which qwen3:8b investigates with read-only tools (rerun results, the
 run's diff, test and app source, log search, what the page showed when a test failed) and gives one
@@ -55,7 +55,7 @@ job summary and, on pull requests, as a comment.
         with:
           name: test-reports
           path: run
-      - uses: asifmahbubnaeem/test-failure-analyzer@v0.2.1
+      - uses: asifmahbubnaeem/test-failure-analyzer@v0.2.2
         with:
           junit: run/junit.xml
           rerun: run/rerun.xml         # failed tests rerun once: strongly recommended
@@ -340,9 +340,9 @@ cases the flag was written on, so that is not an out-of-sample test.
 
 ## Limits
 
-- **Measured mostly on one lab.** Its first run on another project, a Playwright + TypeScript suite, was
-  wrong and unflagged; v0.2.1 fixes the three causes, but has not yet been scored on a new break
-  (`evals/results/real-world-conduit.md`).
+- **Measured mostly on one lab.** On another project, a Playwright + TypeScript suite, it got 1 of 4
+  real breaks right; the wrong-side flag caught 1 of the 3 misses, and two misses exposed analyzer
+  bugs, fixed since (`evals/results/real-world-conduit.md`).
 - **Test frameworks:** test code is read for pytest and Playwright Test (TypeScript/JavaScript); other
   frameworks get the logs, diff and source files, but not the failing test's own block.
 - **Slow on a CPU:** about 7.5 minutes per failed run on a standard GitHub runner, 16 on a laptop.

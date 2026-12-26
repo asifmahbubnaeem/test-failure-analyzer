@@ -12,6 +12,7 @@ neutral commit message; the analyzer sees only what the CI run produces.
 | 1 | 2026-12-26 | v0.2.0 | test bug: a page-object locator typo, `getByRole('button')` -> `getByRole('buton')` in `pages/ArticlePage.ts`; the delete-article test fails in all 3 browsers | product bug, "the delete button is not properly rendered", confidence 95% | none | **wrong, unflagged** |
 | 2 | 2026-12-26 | v0.2.1 | test bug: the login token's localStorage key misspelled in `utils/constants.ts` (`'jwtToken'` -> `'jwt-token'`); every test that calls the API with the saved login fails (8 tests x 3 browsers) with `Could not find "jwt-token" in storage state` | product bug ("the tests consistently fail on rerun, indicating a product bug") | **wrong-side flag: "the only change related to this failure is in test code (`utils/constants.ts`)"** | **wrong, flagged** |
 | 3 | 2026-12-27 | v0.2.1 | test bug, two changes in one commit (read from the failures; owner to confirm): an expected URL in `tests/create-article.spec.ts` (`/\/editor$/` -> `/\/editors$/`, 2 tests) and the `slugify()` helper in `utils/test-data.ts` joining words with `_` instead of `-` (1 test); 3 tests x 3 browsers | test bug, "the test is expecting a URL with '/editors' instead of the correct '/editor' path", confidence 95% | none (none needed: verdict and related change agree) | **right category; names one of the two changes** |
+| 4 | 2026-12-27 | v0.2.1 | environment (label committed before the run, a8392bb): CI login secrets set to an account that does not exist; empty commit | flaky, "the test timeout is intermittent", confidence 90% | none | **wrong, unflagged; caused by an analyzer bug** |
 
 Run 1 ([run 51836489471](https://github.com/asifmahbubnaeem/playwright-with-typescript/actions/runs/51836489471)), three causes:
 1. `get_test_source` turned the Playwright id `delete-article.spec.ts::Delete Article › ...` into the
@@ -43,7 +44,17 @@ a wrong expected value in a spec, plus a helper bug. Right category, quoting the
 line; it did not mention the slugify change behind the third failing test, so a person fixing only
 what it named would still see one test fail.
 
-So far on this project: 3 runs. Verdicts right 1 of 3. Wrong verdicts flagged 1 of 2 (run 1 on
+Run 4 ([run 51996227675](https://github.com/asifmahbubnaeem/playwright-with-typescript/actions/runs/51996227675)),
+break made by Claude at the owner's request, label committed before the run: the login setup step
+timed out after the login and all 36 browser tests did not run. The rerun step found no tests to
+rerun ("No tests found"), but `get_rerun_result` counted every failed test missing from the rerun's
+failures as "passed on rerun", and told the model "0 of 1 failed again; 1 passed". The model called
+it flaky. The deterministic rerun rule already ignored incomplete reruns, so no rule fired; only the
+tool lacked the check. Fixed in v0.2.2: an incomplete rerun is reported as incomplete, never as
+passing (tests/test_playwright_ts.py, EmptyRerunTests). Whether the model then finds "environment"
+is untested.
+
+So far on this project: 4 runs. Verdicts right 1 of 4. Wrong verdicts flagged 1 of 3 (run 1 on
 v0.2.0 unflagged; run 2 on v0.2.1 flagged). No right verdict flagged.
 
 ## Run 4: label written before the run (break made by Claude, at the owner's request)

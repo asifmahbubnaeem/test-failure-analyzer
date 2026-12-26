@@ -53,5 +53,23 @@ class PlaywrightTsTests(unittest.TestCase):
         self.assertFalse(gate._is_test("pages/ArticlePage.ts"))
 
 
+class EmptyRerunTests(unittest.TestCase):
+    """Real-world run 4: the rerun step found no tests, and the tool reported every failure as
+    'passed on rerun', so the model called a login failure flaky."""
+
+    def test_an_empty_rerun_is_not_reported_as_passing(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            empty = Path(d) / "rerun.xml"
+            empty.write_text('<?xml version="1.0"?><testsuites tests="0" failures="0"></testsuites>')
+            c = from_files(FIX / "junit.xml", rerun_xml=empty, diff=FIX / "diff.patch", source_dir=FIX / "source")
+            out = Tools(c).call("get_rerun_result", {})
+            self.assertIn("incomplete", out)
+            self.assertNotIn("passed on rerun", out)
+            from tfa import guardrails
+            self.assertIsNone(guardrails.rerun_passes(c))
+            self.assertEqual(extract(c).rerun, "unknown")
+
+
 if __name__ == "__main__":
     unittest.main()
