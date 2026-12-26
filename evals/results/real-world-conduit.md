@@ -45,3 +45,12 @@ what it named would still see one test fail.
 
 So far on this project: 3 runs. Verdicts right 1 of 3. Wrong verdicts flagged 1 of 2 (run 1 on
 v0.2.0 unflagged; run 2 on v0.2.1 flagged). No right verdict flagged.
+
+## Run 4: label written before the run (break made by Claude, at the owner's request)
+
+**Environment.** The CI secrets `USER_EMAIL`, `USER_PASSWORD` and `USER_USERNAME` are set to an
+account that does not exist on the Conduit site, so `fixtures/auth.setup.ts` takes its fixed-account
+path and its UI login fails. No code changes: the run is triggered by an empty commit, so the diff
+is empty. Expected: the setup step fails (waiting for the home page after login), and every browser
+test that depends on it fails or is skipped. The analyzer cannot see secrets; the right answer is
+only reachable from the evidence (a login that never completes, nothing changed in the code).
