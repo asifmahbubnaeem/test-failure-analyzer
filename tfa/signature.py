@@ -15,6 +15,7 @@ from dataclasses import asdict, dataclass, field
 
 from tfa.case import Case
 from tfa.parsers import logs
+from tfa import testnames
 from tfa.relevance import related_files
 
 _PARAM = re.compile(r"\[.*\]$")
@@ -22,15 +23,16 @@ _PY_PREFIX = re.compile(r"\b(?:[a-z_][\w]*\.)+(?=[A-Z]\w*(?:Error|Exception)\b)"
 _HEX = re.compile(r"\b0x[0-9a-fA-F]+\b")
 _HOST = re.compile(r"\b(?:https?://)?(?:\d{1,3}(?:\.\d{1,3}){3}|localhost)(?::\d+)?")
 _NUM = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?:ms|s)?\b")
-_LOCATOR = re.compile(r"waiting for (?:locator|selector)\(?\s*[\"']?(.+?)[\"']?\)?\s*(?:to be \w+)?\s*$")
+_LOCATOR = re.compile(r"waiting for (?:(?:locator|selector)\(?\s*[\"']?(.+?)[\"']?\)?|(getBy\w+\(.+\)(?:\.\w+\(.*?\))*))\s*(?:to be \w+)?\s*$")
 _SPACE = re.compile(r"\s+")
 MESSAGE_CAP = 160
 
 
 def short_test(test_id: str) -> str:
-    """'tests.test_suites.test_cart::test_x[chromium]' -> 'test_cart::test_x'."""
+    """'tests.test_suites.test_cart::test_x[chromium]' -> 'test_cart::test_x';
+    'e2e/cart.spec.ts::Cart › adds an item' -> 'cart.spec.ts::Cart › adds an item'."""
     module, _, name = test_id.rpartition("::")
-    return f"{module.rsplit('.', 1)[-1]}::{_PARAM.sub('', name)}" if module else _PARAM.sub("", name)
+    return f"{testnames.short_module(module)}::{_PARAM.sub('', name)}" if module else _PARAM.sub("", name)
 
 
 def normalise(text: str) -> str:
@@ -49,7 +51,8 @@ def locators(text: str) -> list[str]:
     for line in text.splitlines():
         m = _LOCATOR.search(line.strip())
         if m:
-            loc = m.group(1).strip().rstrip('")\'')
+            loc = (m.group(1) or m.group(2) or "").strip()
+            loc = loc if m.group(2) else loc.rstrip('")\'')
             if loc and loc not in found:
                 found.append(loc)
     return found

@@ -11,6 +11,7 @@ model unreachable), so it never fails the pipeline it reports on. It says why in
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 import time
@@ -88,6 +89,8 @@ def render(verdict: dict | None, usage: dict | None, case, model: str, note: str
 
 
 def analyze(args: argparse.Namespace) -> int:
+    if args.test_paths:
+        os.environ["TFA_TEST_PATHS"] = args.test_paths
     case = from_files(args.junit, rerun_xml=args.rerun, test_log=args.test_log, app_log=args.app_log,
                       page_dir=args.page_dumps,
                       diff=args.diff, source_dir=args.source)
@@ -132,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--app-log", type=Path, help="the application's log")
     a.add_argument("--diff", type=Path, help="what changed in this run, as a diff")
     a.add_argument("--source", type=Path, help="folder with the tested code (tests/ and app code)")
+    a.add_argument("--test-paths", help="space-separated folders/files that are test code, e.g. 'tests/ pages/ utils/' "
+                   "(default: guessed from common names such as tests/, e2e/, pages/, fixtures/)")
     a.add_argument("--page-dumps", type=Path, help="folder of page dumps: one text file per failed test")
     a.add_argument("--history", type=Path, help="folder of resolved past failures, to remember them")
     a.add_argument("--model", default="qwen3:8b")

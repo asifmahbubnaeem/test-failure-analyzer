@@ -19,6 +19,9 @@ passed on rerun (fl-cart-api-500 in the lab).
 
 from __future__ import annotations
 
+import os
+import re
+
 from tfa.signature import Signature
 
 
@@ -37,11 +40,25 @@ def cause_side(sig: Signature) -> str | None:
     return {(True, True): "both", (True, False): "app", (False, True): "test"}.get((app, tst))
 
 
+TEST_DIRS = {"test", "tests", "suite", "spec", "specs", "e2e", "__tests__", "cypress", "playwright",
+             "pages", "page-objects", "pageobjects", "page_objects", "fixtures", "support", "test-utils"}
+
+
+def test_paths() -> list[str]:
+    """Paths a repository declares as test code (the Action's `test-paths`, the CLI's --test-paths):
+    space-separated folders or files, e.g. "tests/ pages/ utils/". Needed where test helpers live
+    in folders with ordinary names, or where the repository holds only tests."""
+    return [p.strip().strip("/") for p in os.environ.get("TFA_TEST_PATHS", "").split() if p.strip("/ ")]
+
+
 def _is_test(path: str) -> bool:
+    declared = test_paths()
+    if declared:
+        return any(path == p or path.startswith(p + "/") for p in declared)
     parts = path.split("/")
     name = parts[-1]
-    return any(p in ("test", "tests", "suite", "spec", "e2e") for p in parts[:-1]) or \
-        name.startswith("test_") or name.endswith(("_test.py", ".spec.ts", ".test.ts", ".spec.js", ".test.js"))
+    return any(p in TEST_DIRS for p in parts[:-1]) or name.startswith("test_") or \
+        re.search(r"(_test\.py|\.(spec|test|cy)\.[cm]?[jt]sx?)$", name) is not None
 
 
 FIELDS = {"rerun": rerun_any_pass, "server errors": server_errors, "cause side": cause_side}

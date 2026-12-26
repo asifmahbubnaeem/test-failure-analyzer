@@ -1,0 +1,6 @@
+diff --git a/pages/ArticlePage.ts b/pages/ArticlePage.ts
+--- a/pages/ArticlePage.ts
++++ b/pages/ArticlePage.ts
+@@ -4,7 +4,7 @@ export class ArticlePage extends BasePage {
+-  private readonly deleteButton = this.page.getByRole('button', { name: /Delete Article/i }).first();
++  private readonly deleteButton = this.page.getByRole('buton', { name: /Delete Article/i }).first();

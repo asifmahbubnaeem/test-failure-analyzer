@@ -4,7 +4,7 @@ An AI agent that reads a failed CI run and says **why** it failed: a bug in the 
 the test, a flaky test, a broken environment, or a CI infrastructure problem. Every version is
 scored against labelled failures before it ships.
 
-**Status: v0.2.0.** It runs in CI as a GitHub Action, posts its verdict to the job summary and,
+**Status: v0.2.1.** It runs in CI as a GitHub Action, posts its verdict to the job summary and,
 on pull requests, as a comment ([example](https://github.com/asifmahbubnaeem/tfa-failure-lab/pull/1)).
 A hand-written agent loop in which qwen3:8b investigates with read-only tools (rerun results, the
 run's diff, test and app source, log search, what the page showed when a test failed) and gives one
@@ -55,7 +55,7 @@ job summary and, on pull requests, as a comment.
         with:
           name: test-reports
           path: run
-      - uses: asifmahbubnaeem/test-failure-analyzer@v0.2.0
+      - uses: asifmahbubnaeem/test-failure-analyzer@v0.2.1
         with:
           junit: run/junit.xml
           rerun: run/rerun.xml         # failed tests rerun once: strongly recommended
@@ -72,6 +72,7 @@ job summary and, on pull requests, as a comment.
 | `app-log` | no | The application's log during the tests |
 | `diff` | no | What changed in this run, as a diff |
 | `source` | no | Folder with the tested code |
+| `test-paths` | no | Folders or files that are test code, space-separated, e.g. `tests/ pages/ utils/`. Set it if your test helpers live in folders with ordinary names, or the repository holds only tests |
 | `page-dumps` | no | Folder with one text file per failed test: what its page showed (see the lab's `suite/tests/conftest.py`) |
 | `history` | no | Folder of resolved past failures, so repeats are recognised |
 | `model` | no | Ollama model, default `qwen3:8b` |
@@ -339,7 +340,11 @@ cases the flag was written on, so that is not an out-of-sample test.
 
 ## Limits
 
-- **Measured on one lab.** It has not yet been scored on another project's failures.
+- **Measured mostly on one lab.** Its first run on another project, a Playwright + TypeScript suite, was
+  wrong and unflagged; v0.2.1 fixes the three causes, but has not yet been scored on a new break
+  (`evals/results/real-world-conduit.md`).
+- **Test frameworks:** test code is read for pytest and Playwright Test (TypeScript/JavaScript); other
+  frameworks get the logs, diff and source files, but not the failing test's own block.
 - **Slow on a CPU:** about 7.5 minutes per failed run on a standard GitHub runner, 16 on a laptop.
 - **A small local model:** right on roughly 75 to 88% of the lab's cases; product bug vs test bug
   is where it goes wrong, which is what the wrong-side flag is for.

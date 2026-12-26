@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="3" failures="1" errors="0" skipped="0">
+<testsuite name="delete-article.spec.ts" tests="2" failures="1" errors="0" skipped="0">
+<testcase name="Delete Article › user can delete their own article @positive" classname="delete-article.spec.ts" time="21.4">
+<failure message="delete-article.spec.ts:7:7 user can delete their own article @positive" type="FAILURE"><![CDATA[TimeoutError: locator.click: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByRole('buton', { name: /Delete Article/i }).first()
+
+   at ../pages/ArticlePage.ts:9]]></failure>
+</testcase>
+<testcase name="Delete Article › opening a deleted article does not crash @negative" classname="delete-article.spec.ts" time="2.1"/>
+</testsuite>
+</testsuites>

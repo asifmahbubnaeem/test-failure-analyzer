@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import re
 
+from tfa import testnames
+
 STOP = set("""
 test tests suite suites page pages wait waits waiting until timeout timeouts exceeded error errors
 assert assertion assertionerror expected got call log click locator locators resolved element visible
@@ -53,7 +55,8 @@ def related_files(tests: list[str], errors: list[str], locators: list[str], diff
     """{file: why} for the changed files linked to the failure. tests are short ids
     ('test_checkout::test_x'), errors normalised first lines, locators as awaited."""
     fw = words(" ".join(tests) + " " + " ".join(errors) + " " + " ".join(locators))
-    modules = {t.split("::")[0] + ".py" for t in tests if "::" in t}
+    modules = {testnames.module_basename(t.split("::")[0]) if testnames.is_js(t.split("::")[0])
+               else t.split("::")[0] + ".py" for t in tests if "::" in t}
     out = {}
     for f, text in diff_by_file(diff).items():
         if f.rsplit("/", 1)[-1] in modules:

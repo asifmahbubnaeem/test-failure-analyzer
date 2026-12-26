@@ -31,6 +31,13 @@ inputs:
     description: Folder with the tested code (tests and app)
     required: false
     default: ""
+  test-paths:
+    description: >-
+      Space-separated folders or files that are test code, e.g. "tests/ pages/ utils/". Tells the
+      wrong-side check which changes are in tests; needed when test helpers live in folders with
+      ordinary names, or when the repository holds only tests.
+    required: false
+    default: ""
   page-dumps:
     description: Folder of page dumps, one text file per failed test (what the page showed)
     required: false
@@ -116,6 +123,7 @@ runs:
         SOURCE: ${{ inputs.source }}
         HISTORY: ${{ inputs.history }}
         PAGE_DUMPS: ${{ inputs.page-dumps }}
+        TEST_PATHS: ${{ inputs.test-paths }}
         MODEL: ${{ inputs.model }}
       run: |
         set -euo pipefail
@@ -130,6 +138,7 @@ runs:
         [ -n "$SOURCE" ] && args+=(--source "$SOURCE")
         [ -n "$HISTORY" ] && args+=(--history "$HISTORY")
         [ -n "$PAGE_DUMPS" ] && args+=(--page-dumps "$PAGE_DUMPS")
+        [ -n "$TEST_PATHS" ] && args+=(--test-paths "$TEST_PATHS")
         python -m tfa "${args[@]}"
         cat "$out/verdict.md" >> "$GITHUB_STEP_SUMMARY"
         python - "$out/verdict.json" >> "$GITHUB_OUTPUT" <<'EOF'

@@ -7,6 +7,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from tfa import testnames
 from tfa.case import Case
 from tfa.parsers import logs
 
@@ -170,7 +171,7 @@ class Tools:
         module, _, func = key.rpartition("::")
         func = func or key.split(".")[-1]
         if module:
-            return module.replace(".", "/") + ".py", func
+            return testnames.module_file(module), func
         for f in self.case.report.failures:  # bare name: match it to a failing test first
             fmod, _, fname = _test_key(f.test).rpartition("::")
             if fname == func:
@@ -188,9 +189,13 @@ class Tools:
             return f"error: no test named {test!r}; use a name from the failures list"
         rel, func = found
         try:
-            text = self._source_file(rel).read_text(errors="replace")
+            path = self._source_file(rel)
+            text = path.read_text(errors="replace")
         except FileNotFoundError as e:
             return f"error: {e}"
+        if path.suffix in testnames.JS_EXT:
+            block = _js_test(text, testnames.title(func))
+            return f"# {rel}\n{block}" if block else f"error: no test titled {testnames.title(func)!r} in {rel}"
         main = _python_symbol(text, func)
         if not main:
             return f"error: no test {func!r} in {rel}"
@@ -245,3 +250,21 @@ def _module_functions(text: str) -> list[str]:
         return [n.name for n in ast.parse(text).body if isinstance(n, ast.FunctionDef)]
     except SyntaxError:
         return []
+
+
+def _js_test(text: str, title: str) -> str:
+    """The test("title", ...) or it("title", ...) block in a JavaScript/TypeScript spec, with numbered
+    lines: from its opening line to the brace that closes it (strings and comments are not parsed,
+    which is enough for test files)."""
+    lines = text.splitlines()
+    want = title.strip()
+    for i, line in enumerate(lines):
+        if re.search(r"\b(?:test|it)(?:\.\w+)?\s*\(", line) and want and want in line:
+            depth, seen = 0, False
+            for j in range(i, len(lines)):
+                depth += lines[j].count("{") - lines[j].count("}")
+                seen = seen or "{" in lines[j]
+                if seen and depth <= 0:
+                    return "\n".join(f"{n + 1:>4} {lines[n]}" for n in range(i, j + 1))
+            return "\n".join(f"{n + 1:>4} {lines[n]}" for n in range(i, min(i + 80, len(lines))))
+    return ""
