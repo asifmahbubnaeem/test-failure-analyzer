@@ -10,6 +10,7 @@ neutral commit message; the analyzer sees only what the CI run produces.
 | # | Date | Analyzer | Label (owner) | Verdict | Review flag | Result |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-12-26 | v0.2.0 | test bug: a page-object locator typo, `getByRole('button')` -> `getByRole('buton')` in `pages/ArticlePage.ts`; the delete-article test fails in all 3 browsers | product bug, "the delete button is not properly rendered", confidence 95% | none | **wrong, unflagged** |
+| 2 | 2026-12-26 | v0.2.1 | test bug: the login token's localStorage key misspelled in `utils/constants.ts` (`'jwtToken'` -> `'jwt-token'`); every test that calls the API with the saved login fails (8 tests x 3 browsers) with `Could not find "jwt-token" in storage state` | product bug ("the tests consistently fail on rerun, indicating a product bug") | **wrong-side flag: "the only change related to this failure is in test code (`utils/constants.ts`)"** | **wrong, flagged** |
 
 Run 1 ([run 51836489471](https://github.com/asifmahbubnaeem/playwright-with-typescript/actions/runs/51836489471)), three causes:
 1. `get_test_source` turned the Playwright id `delete-article.spec.ts::Delete Article › ...` into the
@@ -27,3 +28,14 @@ and `test("title")` blocks; `getBy...(...)` awaited elements; page-object, fixtu
 counted as test code; a `test-paths` input to declare test code. Replayed on run 1's shape
 (tests/test_playwright_ts.py), the flag now fires. The lab's results are unchanged. The next run, a
 different break the analyzer has not been fixed for, is the real test.
+
+Run 2 ([run 51963052810](https://github.com/asifmahbubnaeem/playwright-with-typescript/actions/runs/51963052810)):
+a different kind of break from run 1 (test configuration, not a locator), which v0.2.1 was not fixed
+for. The model blamed the app again and misread the rerun (failing again rules out flaky, not
+test vs app). The flag linked the changed file to the failure through shared words ("jwt",
+"token") and caught the contradiction. Caveat: it knew `utils/` holds test code only because the
+workflow declares `test-paths: tests/ pages/ fixtures/ utils/`; by default `utils/` would count as
+app code and the flag would have stayed silent.
+
+So far on this project: 2 runs, 0 right verdicts, 1 of 2 wrong verdicts flagged (both by the
+version current at the time: run 1 on v0.2.0 unflagged, run 2 on v0.2.1 flagged).
