@@ -14,6 +14,7 @@ neutral commit message; the analyzer sees only what the CI run produces.
 | 3 | 2026-12-27 | v0.2.1 | test bug, two changes in one commit (read from the failures; owner to confirm): an expected URL in `tests/create-article.spec.ts` (`/\/editor$/` -> `/\/editors$/`, 2 tests) and the `slugify()` helper in `utils/test-data.ts` joining words with `_` instead of `-` (1 test); 3 tests x 3 browsers | test bug, "the test is expecting a URL with '/editors' instead of the correct '/editor' path", confidence 95% | none (none needed: verdict and related change agree) | **right category; names one of the two changes** |
 | 4 | 2026-12-27 | v0.2.1 | environment (label committed before the run, a8392bb): CI login secrets set to an account that does not exist; empty commit | flaky, "the test timeout is intermittent", confidence 90% | none | **wrong, unflagged; caused by an analyzer bug** |
 | 3b | 2026-12-27 | v0.2.2 | the same two test-bug changes as run 3, still in the code; this commit changed only the workflow, so the diff does not contain the cause | test bug, citing both the slug assertion and the `/editors` assertion, confidence 95% | none | **right; both causes now cited** |
+| 4b | 2026-12-27 | v0.2.2 | environment, as run 4 (fake CI login secrets); this commit reverts run 3's test changes, an unrelated diff | test bug, "the test is expecting a URL pattern that does not match the actual URL after login", confidence 95% | none | **wrong, unflagged** |
 
 Run 1 ([run 51836489471](https://github.com/asifmahbubnaeem/playwright-with-typescript/actions/runs/51836489471)), three causes:
 1. `get_test_source` turned the Playwright id `delete-article.spec.ts::Delete Article › ...` into the
@@ -62,9 +63,17 @@ change, so the analyzer had to find the cause in the test code, not the diff. It
 named both the slug assertion and the `/editors` assertion. Not a new kind of break; recorded because
 the cause was outside the diff.
 
-So far on this project: 4 runs (plus 3b). Verdicts right 1 of 4. Wrong verdicts flagged 1 of 3 (run 1 on
-v0.2.0 unflagged; run 2 on v0.2.1 flagged). No right verdict flagged.
+Run 4b ([run 52005728211](https://github.com/asifmahbubnaeem/playwright-with-typescript/actions/runs/52005728211)):
+run 4 again on v0.2.2, with the workflow now rerunning the whole suite when `--last-failed` finds
+nothing. No longer misled into "flaky", but still wrong: it read a login that never reaches the home
+page as the test's `waitForURL('**/')` expecting the wrong URL. The diff (a revert of unrelated test
+changes) shares no words with the failure, so the wrong-side flag correctly stayed silent, and with
+nothing to flag it a test-bug verdict passes unreviewed. What a person would see first (the login page
+with an error, nothing in the diff touching login) is not in the evidence: this suite writes no page
+dumps and the app is not the repository's.
 
+So far on this project: 4 kinds of break, 6 runs. Verdicts right 2 of 6 (runs 3 and 3b). Wrong
+verdicts flagged 1 of 4. No right verdict flagged. 
 ## Run 4: label written before the run (break made by Claude, at the owner's request)
 
 **Environment.** The CI secrets `USER_EMAIL`, `USER_PASSWORD` and `USER_USERNAME` are set to an
